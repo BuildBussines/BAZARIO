@@ -1,0 +1,60 @@
+-- BAZARIO schema. Run in Supabase SQL editor.
+create table public.shops (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  owner_name text,
+  name text not null,
+  description text,
+  category text not null default 'Other',
+  latitude double precision,
+  longitude double precision,
+  created_at timestamptz default now()
+);
+create table public.products (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references public.shops(id) on delete cascade,
+  title text not null,
+  description text,
+  price numeric(10,2) not null check (price >= 0),
+  image_url text,
+  created_at timestamptz default now()
+);
+create table public.ratings (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references public.shops(id) on delete cascade,
+  stars int not null check (stars between 1 and 5),
+  created_at timestamptz default now()
+);
+create table public.comments (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references public.shops(id) on delete cascade,
+  author_name text not null default 'Guest',
+  body text not null check (char_length(body) between 1 and 1000),
+  created_at timestamptz default now()
+);
+alter table shops enable row level security;
+alter table products enable row level security;
+alter table ratings enable row level security;
+alter table comments enable row level security;
+
+create policy "shops read" on shops for select using (true);
+create policy "shops insert own" on shops for insert to authenticated with check (auth.uid() = owner_id);
+create policy "shops update own" on shops for update to authenticated using (auth.uid() = owner_id);
+create policy "shops delete own" on shops for delete to authenticated using (auth.uid() = owner_id);
+
+create policy "products read" on products for select using (true);
+create policy "products write own" on products for all to authenticated
+  using (exists (select 1 from shops s where s.id = shop_id and s.owner_id = auth.uid()))
+  with check (exists (select 1 from shops s where s.id = shop_id and s.owner_id = auth.uid()));
+
+create policy "ratings read" on ratings for select using (true);
+create policy "ratings submit" on ratings for insert with check (true);
+create policy "comments read" on comments for select using (true);
+create policy "comments submit" on comments for insert with check (true);
+
+insert into storage.buckets (id, name, public) values ('product-images','product-images',true) on conflict do nothing;
+create policy "images read" on storage.objects for select using (bucket_id = 'product-images');
+create policy "images upload own folder" on storage.objects for insert to authenticated
+  with check (bucket_id = 'product-images' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "images delete own folder" on storage.objects for delete to authenticated
+  using (bucket_id = 'product-images' and (storage.foldername(name))[1] = auth.uid()::text);

@@ -1,0 +1,12 @@
+import express from 'express';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+dotenv.config();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const dist = path.join(__dirname, '../client/dist');
+const app = express();
+app.get('/api/health', (_q, r) => r.json({ ok: true, app: 'BAZARIO' }));
+app.use(express.static(dist));
+app.get('*', (_q, r) => r.sendFile(path.join(dist, 'index.html')));
+app.listen(process.env.PORT || 3000, () => console.log('BAZARIO running'));

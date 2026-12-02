@@ -1,0 +1,26 @@
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import Home from './pages/Home';
+import Auth from './pages/Auth';
+import MyShop from './pages/MyShop';
+import Shop from './pages/Shop';
+import { useSession } from './services/hooks';
+export default function App() {
+  const session = useSession(); const loc = useLocation();
+  if (session === undefined) return null;
+  return (
+    <div className="app">
+      <Navbar session={session} />
+      <main key={loc.pathname} className="page">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/shop/:id" element={<Shop session={session} />} />
+          <Route path="/auth" element={session ? <Navigate to="/my-shop" /> : <Auth />} />
+          <Route path="/my-shop" element={session ? <MyShop session={session} /> : <Navigate to="/auth" />} />
+        </Routes>
+      </main>
+      <Footer />
+    </div>
+  );
+}
