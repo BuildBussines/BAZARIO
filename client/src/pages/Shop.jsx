@@ -4,7 +4,6 @@ import { getShopBundle, submitFeedback, deleteProduct } from '../services/api';
 import ProductCard from '../components/ProductCard';
 import ProductForm from '../components/ProductForm';
 import Stars from '../components/Stars';
-import Map from '../components/Map';
 export default function Shop({ session }) {
   const { id } = useParams(); const [d, setD] = useState(null); const [err, setErr] = useState('');
   const [fb, setFb] = useState({ stars: 0, name: '', body: '' });
@@ -25,7 +24,10 @@ export default function Shop({ session }) {
     {!products.length && <p className="muted">No products yet.</p>}
     {owner && <ProductForm shopId={id} uid={session.user.id} onDone={load} />}
     <h2>Find us</h2>
-    {shop.latitude != null && <Map lat={shop.latitude} lng={shop.longitude} />}
+    <div className="card" style={{ maxWidth: 560 }}>
+      <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{shop.address || 'Address not provided.'}</p>
+      {shop.address && <p style={{ margin: '.8rem 0 0' }}><a className="link" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}`}>Open in Google Maps ↗</a></p>}
+    </div>
     <h2>Reviews</h2>
     <form onSubmit={send} className="form">
       <Stars value={fb.stars} onChange={(n) => setFb({ ...fb, stars: n })} size={28} />

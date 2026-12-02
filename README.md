@@ -1,10 +1,10 @@
 # BAZARIO — Ultima
 
-A minimalist, 3D-styled marketplace where women entrepreneurs open their own shop pages (products, description, Google Map location, ratings & comments).
+A minimalist, 3D-styled marketplace where women entrepreneurs open their own shop pages (products, description, address & location text (with an 'Open in Google Maps' link), ratings & comments).
 Stack: React (Vite) · Node/Express · Supabase (Auth, Postgres + RLS, Storage).
 
 ## Setup
-1. `cp .env.example .env` and fill in `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GOOGLE_MAPS_API_KEY` (enable **Maps JavaScript API**; restrict the key to your domains).
+1. `cp .env.example .env` and fill in `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 2. In the Supabase SQL editor run `supabase/schema.sql` (tables, RLS policies, `product-images` storage bucket).
 3. Optionally disable "Confirm email" in Supabase Auth for faster local testing.
 4. `npm install && npm --prefix client install`

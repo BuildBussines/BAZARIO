@@ -2,17 +2,15 @@ import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { myShop, createShop } from '../services/api';
 import { CATEGORIES } from '../services/supabase';
-import Map from '../components/Map';
 export default function MyShop({ session }) {
-  const [shop, setShop] = useState(undefined); const [f, setF] = useState({ name: '', description: '', category: 'Bakery' }); const [pos, setPos] = useState(null); const [err, setErr] = useState('');
+  const [shop, setShop] = useState(undefined); const [f, setF] = useState({ name: '', description: '', category: 'Bakery', address: '' }); const [err, setErr] = useState('');
   useEffect(() => { myShop(session.user.id).then(setShop); }, []);
   if (shop === undefined) return null;
   if (shop) return <Navigate to={`/shop/${shop.id}`} />;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const submit = async (e) => {
     e.preventDefault();
-    if (!pos) return setErr('Click the map to pin your location.');
-    const { data, error } = await createShop({ ...f, latitude: pos.lat, longitude: pos.lng, owner_id: session.user.id, owner_name: session.user.user_metadata?.full_name });
+    const { data, error } = await createShop({ ...f, owner_id: session.user.id, owner_name: session.user.user_metadata?.full_name });
     if (error) setErr(error.message); else setShop(data);
   };
   return (
@@ -21,8 +19,7 @@ export default function MyShop({ session }) {
       <input placeholder="Shop name" required value={f.name} onChange={set('name')} />
       <textarea placeholder="Tell buyers about your business" required value={f.description} onChange={set('description')} />
       <select value={f.category} onChange={set('category')}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
-      <p className="muted">Pin your location</p>
-      <Map onPick={setPos} />
+      <textarea placeholder="Address & location (street, area, city) — so buyers can find you" required value={f.address} onChange={set('address')} />
       {err && <p className="err">{err}</p>}
       <button className="btn">Launch shop</button>
     </form>

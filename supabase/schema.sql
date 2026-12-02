@@ -6,8 +6,7 @@ create table public.shops (
   name text not null,
   description text,
   category text not null default 'Other',
-  latitude double precision,
-  longitude double precision,
+  address text,
   created_at timestamptz default now()
 );
 create table public.products (
@@ -58,3 +57,9 @@ create policy "images upload own folder" on storage.objects for insert to authen
   with check (bucket_id = 'product-images' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "images delete own folder" on storage.objects for delete to authenticated
   using (bucket_id = 'product-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Table privileges for the API roles (RLS still decides which rows are allowed)
+grant usage on schema public to anon, authenticated;
+grant select on shops, products, ratings, comments to anon, authenticated;
+grant insert on ratings, comments to anon, authenticated;
+grant insert, update, delete on shops, products to authenticated;
