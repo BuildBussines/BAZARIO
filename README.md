@@ -19,7 +19,7 @@ Stack: React (Vite) · Node/Express · Supabase (Auth, Postgres + RLS, Storage).
 `client/src/{components,pages,services,styles}` · `server/` · `supabase/schema.sql`
 
 ## Theme
-Palette tokens are at the top of `client/src/styles/index.css`. Replace them with colours sampled from your reference image.
+Palette (reference swatches `#0F1F17`, `#1E3A2E`, `#3E5A3F`, `#6B7F67`, `#C7CBB8`, `#3D4337`) is defined in `:root` of `client/src/styles/index.css`. Headings use Jost and the wordmark uses Syncopate as free stand-ins for the Ultima typeface; to use the licensed font, add an `@font-face` and update the font names in that file.
 
 ## Security
 Only shop owners can modify their shop, products and images (RLS). Anyone can read shops and submit ratings/comments.
