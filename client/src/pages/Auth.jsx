@@ -10,9 +10,15 @@ export default function Auth() {
       : await supabase.auth.signUp({ email: f.email, password: f.password, options: { data: { full_name: f.name } } });
     if (error) setMsg(error.message); else if (mode === 'signup') setMsg('Account created. If email confirmation is on, confirm then log in.');
   };
+  const google = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/my-shop` } });
+    if (error) setMsg(error.message);
+  };
   return (
     <form onSubmit={submit} className="form narrow">
       <h2>{mode === 'login' ? 'Welcome back' : 'Open your shop'}</h2>
+      <button type="button" className="btn ghost" onClick={google}>Continue with Google</button>
+      <p className="muted" style={{ textAlign: 'center', margin: 0 }}>or use email</p>
       {mode === 'signup' && <input placeholder="Your name" required value={f.name} onChange={set('name')} />}
       <input type="email" placeholder="Email" required value={f.email} onChange={set('email')} />
       <input type="password" placeholder="Password (min 6)" minLength={6} required value={f.password} onChange={set('password')} />

@@ -40,3 +40,5 @@ a{color:inherit;text-decoration:none}.app{min-height:100vh;display:flex;flex-dir
 .comments{list-style:none;padding:0;max-width:640px}.comments li{border-bottom:1px solid var(--line);padding:1rem 0}.comments p{margin:.2rem 0}
 .footer{display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:2.5rem 4vw;border-top:1px solid var(--line);color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.btn.ghost{background:transparent;color:var(--c5)!important;border:1px solid var(--c4)}.btn.ghost:hover{background:rgba(199,203,184,.08)}
