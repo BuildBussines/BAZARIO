@@ -7,14 +7,14 @@ export const DEFAULTS = {
   fonts: { heading: 'Jost', body: 'Inter' },
   texts: {
     heroBrand: 'BAZARIO',
-    heroTitle: 'Made by women. Found here.',
-    heroSub: 'Discover independent shops run by women entrepreneurs — one beautiful page at a time.',
+    heroTitle: 'Made by makers. Found here.',
+    heroSub: 'Discover independent shops run by passionate entrepreneurs — one beautiful page at a time.',
     searchPlaceholder: 'Search shops…',
     createShopTitle: 'Create your shop',
     createShopIntro: 'Tell buyers who you are and where to find you.',
     loginTitle: 'Welcome back', signupTitle: 'Open your shop',
-    footerTagline: 'A marketplace built to empower women entrepreneurs.',
-    credits: 'Crafted with care for women entrepreneurs · Powered by React & Supabase'
+    footerTagline: 'A marketplace where every entrepreneur can open a shop and grow.',
+    credits: 'Crafted with care for entrepreneurs · Powered by React & Supabase'
   },
   presets: []
 };

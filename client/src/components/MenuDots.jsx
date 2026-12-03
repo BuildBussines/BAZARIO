@@ -16,6 +16,7 @@ export default function MenuDots({ session }) {
         <label>Country<select value={country} onChange={(e) => setCountry(e.target.value)}><option value="All">All countries</option>{COUNTRIES.map((c) => <option key={c}>{c}</option>)}</select></label>
         {session ? <>
           <Link to="/profile" onClick={close}>My profile</Link>
+          <Link to="/favorites" onClick={close}>♥ My favourites</Link>
           <button className="link" onClick={async () => { await supabase.auth.signOut(); close(); nav('/'); }}>Log out</button>
         </> : <Link to="/auth" onClick={close}>Log in / Sign up</Link>}
       </div>}

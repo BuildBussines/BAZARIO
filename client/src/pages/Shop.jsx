@@ -6,6 +6,7 @@ import ProductCard from '../components/ProductCard';
 import ProductForm from '../components/ProductForm';
 import ShopForm from '../components/ShopForm';
 import Reviews from '../components/Reviews';
+import FavButton from '../components/FavButton';
 import Stars from '../components/Stars';
 export default function Shop({ session }) {
   const { id } = useParams(); const nav = useNavigate(); const [d, setD] = useState(null); const [err, setErr] = useState('');
@@ -19,7 +20,7 @@ export default function Shop({ session }) {
   const digits = (shop.contact_phone || '').replace(/\D/g, '');
   return (<>
     <section className="enter">
-      <span className="chip">{shop.category}{shop.country ? ` · ${shop.country}` : ''}</span><h1>{shop.name}</h1>
+      <span className="chip">{shop.category}{shop.country ? ` · ${shop.country}` : ''}</span><span className="favwrap"><FavButton shopId={id} /></span><h1>{shop.name}</h1>
       <p className="lead">{shop.description}</p>
       <div className="row" style={{ justifyContent: 'flex-start', gap: '.6rem' }}><Stars value={avg} /><small>{count ? `${avg.toFixed(1)} · ${count} ratings` : 'No ratings yet'}</small></div>
       {manage && <p><button className="link" onClick={() => setEditShop(!editShop)}>Edit shop details</button>

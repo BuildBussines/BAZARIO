@@ -1,6 +1,6 @@
 # BAZARIO — Ultima
 
-A minimalist, 3D-styled marketplace where women entrepreneurs open their own shop pages (products, description, address & location text (with an 'Open in Google Maps' link), ratings & comments).
+A minimalist, 3D-styled marketplace where entrepreneurs open their own shop pages (products, description, address & location text (with an 'Open in Google Maps' link), ratings & comments).
 Stack: React (Vite) · Node/Express · Supabase (Auth, Postgres + RLS, Storage).
 
 ## Setup

@@ -2,7 +2,7 @@ import { supabase } from './supabase';
 const avg = (r = []) => (r.length ? r.reduce((a, b) => a + b.stars, 0) / r.length : 0);
 export const listShops = async () => {
   const { data, error } = await supabase.from('shops')
-    .select('*, ratings(stars,product_id), products(id,title,price,image_url,images,created_at)')
+    .select('*, ratings(stars,product_id), products(id,title,price,discount_percent,image_url,images,created_at)')
     .order('created_at', { ascending: false }).order('created_at', { referencedTable: 'products', ascending: false });
   if (error) throw error;
   return data.map((s) => { const r = s.ratings.filter((x) => !x.product_id); return { ...s, avg: avg(r), count: r.length }; });
@@ -39,9 +39,9 @@ const upload = async (uid, files) => {
   }
   return urls;
 };
-export const saveProduct = async (shopId, uid, { id, title, description, price, features = '', keep = [], files = [] }) => {
+export const saveProduct = async (shopId, uid, { id, title, description, price, discount_percent = 0, features = '', keep = [], files = [] }) => {
   const images = [...keep, ...(await upload(uid, files))];
-  const row = { title, description, price, features: features.split('\n').map((x) => x.trim()).filter(Boolean), images, image_url: images[0] || null };
+  const row = { title, description, price, discount_percent: Math.min(99, Math.max(0, parseInt(discount_percent, 10) || 0)), features: features.split('\n').map((x) => x.trim()).filter(Boolean), images, image_url: images[0] || null };
   const { error } = id ? await supabase.from('products').update(row).eq('id', id) : await supabase.from('products').insert({ ...row, shop_id: shopId });
   if (error) throw error;
 };
@@ -54,3 +54,4 @@ export const submitFeedback = async (shopId, { stars, name, body }, productId = 
 };
 export const deleteShop = (id) => supabase.from('shops').delete().eq('id', id);
 export const deleteComment = (id) => supabase.from('comments').delete().eq('id', id);
+export const finalPrice = (p) => Math.round(p.price * (100 - (p.discount_percent || 0))) / 100;
