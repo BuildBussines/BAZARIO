@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from './supabase';
 export const ADMIN_EMAIL = 'cmstrades5@gmail.com';
-export const FONTS = ['Inter', 'Jost', 'Poppins', 'Montserrat', 'Playfair Display', 'Lora', 'Raleway', 'DM Sans'];
+export const FONTS = ['Inter', 'Jost', 'Poppins', 'Montserrat', 'Playfair Display', 'Lora', 'Raleway', 'DM Sans', 'Nunito', 'Open Sans', 'Roboto', 'Cormorant Garamond', 'Space Grotesk', 'Outfit', 'Manrope', 'Quicksand', 'Josefin Sans', 'Work Sans', 'Rubik', 'Sora', 'Urbanist', 'Lexend', 'Fraunces'];
 export const DEFAULTS = {
   colors: { bg: '#F4F5EE', surface: '#FFFFFF', text: '#0F1F17', muted: '#6B7F67', line: '#DDE0D0', accent: '#3E5A3F', onAccent: '#FFFFFF' },
   fonts: { heading: 'Jost', body: 'Inter' },
   texts: {
-    heroTitle: 'Made by women.\nFound here.',
+    heroBrand: 'BAZARIO',
+    heroTitle: 'Made by women. Found here.',
     heroSub: 'Discover independent shops run by women entrepreneurs — one beautiful page at a time.',
     searchPlaceholder: 'Search shops…',
     createShopTitle: 'Create your shop',
@@ -15,10 +16,9 @@ export const DEFAULTS = {
     footerTagline: 'A marketplace built to empower women entrepreneurs.',
     credits: 'Crafted with care for women entrepreneurs · Powered by React & Supabase'
   },
-  quotes: ['Her shop is her story — every sale is a new chapter.', 'Small businesses build strong communities.', 'Dream it, craft it, sell it.', 'When a woman earns, a family rises.', 'Your hands made it. Your name earned it.'],
-  quoteEvery: 30
+  presets: []
 };
-const merge = (v = {}) => ({ ...DEFAULTS, ...v, colors: { ...DEFAULTS.colors, ...v.colors }, fonts: { ...DEFAULTS.fonts, ...v.fonts }, texts: { ...DEFAULTS.texts, ...v.texts }, quotes: v.quotes ?? DEFAULTS.quotes });
+const merge = (v = {}) => ({ ...DEFAULTS, ...v, colors: { ...DEFAULTS.colors, ...v.colors }, fonts: { ...DEFAULTS.fonts, ...v.fonts }, texts: { ...DEFAULTS.texts, ...v.texts }, presets: v.presets ?? [] });
 export function applyTheme({ colors, fonts }) {
   const r = document.documentElement.style;
   const m = { bg: '--bg', surface: '--surface', text: '--text', muted: '--muted', line: '--line', accent: '--accent', onAccent: '--on-accent' };
@@ -43,3 +43,14 @@ export function SettingsProvider({ children }) {
   };
   return <Ctx.Provider value={{ s, save }}>{children}</Ctx.Provider>;
 }
+
+const P = (name, bg, surface, text, muted, line, accent, onAccent, heading, body) => ({ name, colors: { bg, surface, text, muted, line, accent, onAccent }, fonts: { heading, body } });
+export const PRESETS = [
+  P('Sage Light', '#F4F5EE', '#FFFFFF', '#0F1F17', '#6B7F67', '#DDE0D0', '#3E5A3F', '#FFFFFF', 'Jost', 'Inter'),
+  P('Blush Rose', '#FBF3F1', '#FFFFFF', '#3A1F2B', '#9A7480', '#EBD6D3', '#B4577A', '#FFFFFF', 'Playfair Display', 'DM Sans'),
+  P('Ocean Mist', '#F0F5F8', '#FFFFFF', '#10263A', '#5F7C93', '#D5E1EA', '#2B6C99', '#FFFFFF', 'Outfit', 'Inter'),
+  P('Sand & Clay', '#F7F1E8', '#FFFDF9', '#3B2A1F', '#8C7660', '#E6DAC8', '#B5693C', '#FFFFFF', 'Cormorant Garamond', 'Work Sans'),
+  P('Lavender', '#F5F2FA', '#FFFFFF', '#231B3A', '#7C6F9B', '#DFD8EE', '#6B4FA3', '#FFFFFF', 'Sora', 'Nunito'),
+  P('Mono Charcoal', '#F5F5F5', '#FFFFFF', '#111111', '#777777', '#E2E2E2', '#111111', '#FFFFFF', 'Space Grotesk', 'Inter'),
+  P('Midnight Forest', '#0F1F17', '#1E3A2E', '#C7CBB8', '#6B7F67', '#3D4337', '#C7CBB8', '#0F1F17', 'Jost', 'Inter')
+];

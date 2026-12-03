@@ -10,7 +10,8 @@ export default function Home() {
   const shown = shops.filter((s) => (cat === 'All' || s.category === cat) && (s.name + (s.description || '')).toLowerCase().includes(q.toLowerCase()));
   return (<>
     <section className="hero">
-      <h1 style={{ whiteSpace: 'pre-line' }}>{t('heroTitle')}</h1>
+      <h1 className="brand">{t('heroBrand')}</h1>
+      <h2 className="tagline">{t('heroTitle')}</h2>
       <p>{t('heroSub')}</p>
       <input className="search" placeholder={t('searchPlaceholder')} value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="chips">{['All', ...CATEGORIES].map((c) => <button key={c} className={`chip ${c === cat ? 'active' : ''}`} onClick={() => setCat(c)}>{c}</button>)}</div>

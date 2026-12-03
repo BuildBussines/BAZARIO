@@ -1,29 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSettings, applyTheme, FONTS, DEFAULTS, ADMIN_EMAIL } from '../services/settings';
-const TEXTS = { heroTitle: 'Home: headline', heroSub: 'Home: subtitle', searchPlaceholder: 'Home: search box text', createShopTitle: 'Create shop: title', createShopIntro: 'Create shop: intro', loginTitle: 'Login: title', signupTitle: 'Sign-up: title', footerTagline: 'Footer: tagline', credits: 'Footer: credits line' };
+import { useSettings, applyTheme, FONTS, DEFAULTS, PRESETS, ADMIN_EMAIL } from '../services/settings';
+const TEXTS = { heroBrand: 'Home: big brand name', heroTitle: 'Home: sub-heading', heroSub: 'Home: description', searchPlaceholder: 'Home: search box text', createShopTitle: 'Create shop: title', createShopIntro: 'Create shop: intro', loginTitle: 'Login: title', signupTitle: 'Sign-up: title', footerTagline: 'Footer: tagline', credits: 'Footer: credits line' };
 const COLORS = { bg: 'Page background', surface: 'Cards & inputs', text: 'Main text', muted: 'Soft text', line: 'Borders', accent: 'Buttons & highlights', onAccent: 'Text on buttons' };
 export default function Admin({ session }) {
-  const { s, save } = useSettings(); const [d, setD] = useState(s); const [msg, setMsg] = useState(''); const saved = useRef(s); saved.current = s;
+  const { s, save } = useSettings(); const [d, setD] = useState(s); const [msg, setMsg] = useState(''); const [pname, setPname] = useState(''); const saved = useRef(s); saved.current = s;
   useEffect(() => { applyTheme(d); }, [d]);
   useEffect(() => () => applyTheme(saved.current), []);
   if (session?.user.email !== ADMIN_EMAIL) return <p className="err">Admins only.</p>;
   const up = (grp, k, v) => setD({ ...d, [grp]: { ...d[grp], [k]: v } });
-  const submit = async (e) => { e.preventDefault(); const r = await save({ ...d, quotes: d.quotes.filter((x) => x.trim()) }); setMsg(r.error ? r.error.message : 'Saved ✓ — live for everyone'); };
+  const apply = (p) => setD({ ...d, colors: { ...p.colors }, fonts: { ...p.fonts } });
+  const addPreset = () => { const n = pname.trim(); if (!n) return; setD({ ...d, presets: [...d.presets.filter((x) => x.name !== n), { name: n, colors: d.colors, fonts: d.fonts }] }); setPname(''); setMsg('Preset added — press Save changes to keep it.'); };
+  const submit = async (e) => { e.preventDefault(); const r = await save(d); setMsg(r.error ? r.error.message : 'Saved ✓ — live for everyone'); };
+  const chip = (p, del) => <span key={p.name} className="preset"><button type="button" className="link" onClick={() => apply(p)}><i style={{ background: p.colors.bg }} /><i style={{ background: p.colors.accent }} /> {p.name}</button>{del && <button type="button" className="link" onClick={() => setD({ ...d, presets: d.presets.filter((x) => x.name !== p.name) })}>✕</button>}</span>;
   return (
     <form onSubmit={submit} className="form admin">
-      <h1>Admin panel</h1><p className="muted">Changes preview instantly. Press Save to publish them to the whole site.</p>
+      <h1 style={{ fontSize: '2rem' }}>Admin panel</h1><p className="muted">Changes preview instantly. Press Save to publish them to the whole site.</p>
+      <h2>Preset themes</h2>
+      <div className="presets">{PRESETS.map((p) => chip(p, false))}</div>
+      {d.presets.length > 0 && <><p className="muted" style={{ margin: 0 }}>Your saved presets</p><div className="presets">{d.presets.map((p) => chip(p, true))}</div></>}
+      <div className="arow"><input placeholder="Name this theme…" value={pname} onChange={(e) => setPname(e.target.value)} /><button type="button" className="btn small" onClick={addPreset}>Save as preset</button></div>
       <h2>Colours</h2>
       {Object.entries(COLORS).map(([k, label]) => <label key={k} className="arow">{label}<span><input type="color" value={d.colors[k]} onChange={(e) => up('colors', k, e.target.value)} /> <code>{d.colors[k]}</code></span></label>)}
       <h2>Fonts</h2>
-      {['heading', 'body'].map((k) => <label key={k} className="arow">{k === 'heading' ? 'Headings' : 'Body text'}<select value={d.fonts[k]} onChange={(e) => up('fonts', k, e.target.value)}>{FONTS.map((f) => <option key={f}>{f}</option>)}</select></label>)}
+      {['heading', 'body'].map((k) => <label key={k} className="arow">{k === 'heading' ? 'Headings' : 'Body text'}<select value={d.fonts[k]} onChange={(e) => up('fonts', k, e.target.value)}>{FONTS.map((f) => <option key={f} style={{ fontFamily: f }}>{f}</option>)}</select></label>)}
       <h2>Page texts</h2>
-      {Object.entries(TEXTS).map(([k, label]) => <label key={k}>{label}<textarea rows={k.includes('Sub') || k.includes('credits') || k.includes('Intro') ? 2 : 1} value={d.texts[k]} onChange={(e) => up('texts', k, e.target.value)} /></label>)}
-      <h2>Pop-up quotes</h2>
-      <label>One quote per line<textarea rows={6} value={d.quotes.join('\n')} onChange={(e) => setD({ ...d, quotes: e.target.value.split('\n') })} /></label>
-      <label className="arow">Show every (seconds)<input type="number" min="15" value={d.quoteEvery} onChange={(e) => setD({ ...d, quoteEvery: +e.target.value })} /></label>
+      {Object.entries(TEXTS).map(([k, label]) => <label key={k}>{label}<textarea rows={['heroSub', 'credits', 'createShopIntro'].includes(k) ? 2 : 1} value={d.texts[k]} onChange={(e) => up('texts', k, e.target.value)} /></label>)}
       {msg && <p className="err">{msg}</p>}
       <button className="btn">Save changes</button>
-      <button type="button" className="link" onClick={() => setD(DEFAULTS)}>Reset to defaults (then Save)</button>
+      <button type="button" className="link" onClick={() => setD({ ...DEFAULTS, presets: d.presets })}>Reset to defaults (then Save)</button>
     </form>
   );
 }

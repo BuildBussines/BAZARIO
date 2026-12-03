@@ -1,24 +1,30 @@
 import { useState } from 'react';
-import { addProduct } from '../services/api';
-export default function ProductForm({ shopId, uid, onDone }) {
-  const empty = { title: '', description: '', price: '', file: null };
-  const [f, setF] = useState(empty); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
-  const set = (k) => (e) => setF({ ...f, [k]: k === 'file' ? e.target.files[0] : e.target.value });
+import { saveProduct, imagesOf } from '../services/api';
+export default function ProductForm({ shopId, uid, product, onDone, onCancel }) {
+  const [f, setF] = useState({ title: product?.title || '', description: product?.description || '', price: product?.price ?? '' });
+  const [keep, setKeep] = useState(imagesOf(product)); const [files, setFiles] = useState([]);
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const submit = async (e) => {
     e.preventDefault(); const form = e.target; setBusy(true); setErr('');
-    try { await addProduct(shopId, uid, { ...f, price: parseFloat(f.price) }); setF(empty); form.reset(); onDone(); }
-    catch (x) { setErr(x.message); }
+    try {
+      await saveProduct(shopId, uid, { id: product?.id, ...f, price: parseFloat(f.price), keep, files });
+      if (!product) { setF({ title: '', description: '', price: '' }); setFiles([]); form.reset(); }
+      onDone();
+    } catch (x) { setErr(x.message); }
     setBusy(false);
   };
   return (
-    <form onSubmit={submit} className="form">
-      <h3>Add a product</h3>
+    <form id="pform" onSubmit={submit} className="form">
+      <h3>{product ? 'Edit product' : 'Add a product'}</h3>
       <input placeholder="Title" required value={f.title} onChange={set('title')} />
       <textarea placeholder="Description" value={f.description} onChange={set('description')} />
       <input type="number" min="0" step="0.01" placeholder="Price (Rs)" required value={f.price} onChange={set('price')} />
-      <input type="file" accept="image/*" onChange={set('file')} />
+      {keep.length > 0 && <div className="thumbs">{keep.map((src) => <div key={src}><img src={src} alt="" /><button type="button" onClick={() => setKeep(keep.filter((x) => x !== src))} aria-label="Remove photo">✕</button></div>)}</div>}
+      <label className="muted">{product ? 'Add more pictures' : 'Pictures (you can choose several)'}<input type="file" accept="image/*" multiple onChange={(e) => setFiles([...e.target.files])} /></label>
       {err && <p className="err">{err}</p>}
-      <button className="btn" disabled={busy}>{busy ? 'Uploading…' : 'Add product'}</button>
+      <button className="btn" disabled={busy}>{busy ? 'Saving…' : product ? 'Save product' : 'Add product'}</button>
+      {product && <button type="button" className="link" onClick={onCancel}>Cancel</button>}
     </form>
   );
 }

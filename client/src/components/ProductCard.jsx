@@ -1,12 +1,14 @@
 import Tilt from './Tilt';
-export default function ProductCard({ p, i, onDelete }) {
+import Carousel from './Carousel';
+import { imagesOf } from '../services/api';
+export default function ProductCard({ p, i, onDelete, onEdit }) {
   return (
     <div className="enter" style={{ animationDelay: `${i * 60}ms` }}>
       <Tilt className="card product">
-        {p.image_url && <img src={p.image_url} alt={p.title} loading="lazy" />}
+        <Carousel images={imagesOf(p)} />
         <h3>{p.title}</h3><p>{p.description}</p>
         <div className="row"><strong>Rs {Number(p.price).toLocaleString()}</strong>
-          {onDelete && <button className="link" onClick={() => onDelete(p.id)}>Remove</button>}</div>
+          {onDelete && <span><button className="link" onClick={() => onEdit(p)}>Edit</button> · <button className="link" onClick={() => onDelete(p.id)}>Remove</button></span>}</div>
       </Tilt>
     </div>
   );

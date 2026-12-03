@@ -6,7 +6,6 @@ import Auth from './pages/Auth';
 import MyShop from './pages/MyShop';
 import Shop from './pages/Shop';
 import Admin from './pages/Admin';
-import Quotes from './components/Quotes';
 import { useSession } from './services/hooks';
 export default function App() {
   const session = useSession(); const loc = useLocation();
@@ -24,7 +23,6 @@ export default function App() {
         </Routes>
       </main>
       <Footer session={session} />
-      <Quotes />
     </div>
   );
 }

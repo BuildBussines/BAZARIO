@@ -17,21 +17,29 @@ export const getShopBundle = async (id) => {
 };
 export const myShop = async (uid) => (await supabase.from('shops').select('*').eq('owner_id', uid).maybeSingle()).data;
 export const createShop = (shop) => supabase.from('shops').insert(shop).select().single();
-export const addProduct = async (shopId, uid, { title, description, price, file }) => {
-  let image_url = null;
-  if (file) {
-    const path = `${uid}/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`;
+export const imagesOf = (p) => (p?.images?.length ? p.images : p?.image_url ? [p.image_url] : []);
+const upload = async (uid, files) => {
+  const urls = [];
+  for (const file of files) {
+    const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}-${file.name.replace(/[^\w.-]/g, '_')}`;
     const up = await supabase.storage.from('product-images').upload(path, file);
     if (up.error) throw up.error;
-    image_url = supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+    urls.push(supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl);
   }
-  const { error } = await supabase.from('products').insert({ shop_id: shopId, title, description, price, image_url });
+  return urls;
+};
+export const saveProduct = async (shopId, uid, { id, title, description, price, keep = [], files = [] }) => {
+  const images = [...keep, ...(await upload(uid, files))];
+  const row = { title, description, price, images, image_url: images[0] || null };
+  const { error } = id ? await supabase.from('products').update(row).eq('id', id) : await supabase.from('products').insert({ ...row, shop_id: shopId });
   if (error) throw error;
 };
+export const updateShop = (id, row) => supabase.from('shops').update(row).eq('id', id);
 export const deleteProduct = (id) => supabase.from('products').delete().eq('id', id);
 export const submitFeedback = async (shopId, { stars, name, body }) => {
-  if (stars) await supabase.from('ratings').insert({ shop_id: shopId, stars });
-  if (body) await supabase.from('comments').insert({ shop_id: shopId, author_name: name || 'Guest', body });
+  if (stars) { const { error } = await supabase.from('ratings').insert({ shop_id: shopId, stars }); if (error) return { error }; }
+  if (body) { const { error } = await supabase.from('comments').insert({ shop_id: shopId, author_name: name || 'Guest', body }); if (error) return { error }; }
+  return {};
 };
 export const deleteShop = (id) => supabase.from('shops').delete().eq('id', id);
 export const deleteComment = (id) => supabase.from('comments').delete().eq('id', id);
