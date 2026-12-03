@@ -5,10 +5,10 @@ import { ADMIN_EMAIL } from '../services/settings';
 import ProductCard from '../components/ProductCard';
 import ProductForm from '../components/ProductForm';
 import ShopForm from '../components/ShopForm';
+import Reviews from '../components/Reviews';
 import Stars from '../components/Stars';
 export default function Shop({ session }) {
   const { id } = useParams(); const nav = useNavigate(); const [d, setD] = useState(null); const [err, setErr] = useState('');
-  const [fb, setFb] = useState({ stars: 0, name: '', body: '' }); const [fbErr, setFbErr] = useState('');
   const [editing, setEditing] = useState(null); const [editShop, setEditShop] = useState(false);
   const load = () => getShopBundle(id).then(setD).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, [id]);
@@ -16,11 +16,6 @@ export default function Shop({ session }) {
   if (!d) return null;
   const { shop, products, avg, count, comments } = d;
   const admin = session?.user.email === ADMIN_EMAIL; const owner = session?.user.id === shop.owner_id; const manage = owner || admin;
-  const send = async (e) => {
-    e.preventDefault(); const r = await submitFeedback(id, fb);
-    if (r.error) return setFbErr(r.error.message);
-    setFbErr(''); setFb({ stars: 0, name: '', body: '' }); load();
-  };
   const digits = (shop.contact_phone || '').replace(/\D/g, '');
   return (<>
     <section className="enter">
@@ -48,15 +43,6 @@ export default function Shop({ session }) {
       {shop.contact_email && <p style={{ margin: '.5rem 0 0' }}><a href={`mailto:${shop.contact_email}`}>✉ {shop.contact_email}</a></p>}
       {!shop.contact_phone && !shop.contact_email && <p style={{ margin: 0 }}>No contact details yet.</p>}
     </div>
-    <h2>Reviews</h2>
-    {owner ? <p className="muted">You can’t rate or review your own shop.</p> : (
-      <form onSubmit={send} className="form">
-        <Stars value={fb.stars} onChange={(n) => setFb({ ...fb, stars: n })} size={28} />
-        <input placeholder="Your name (optional)" value={fb.name} onChange={(e) => setFb({ ...fb, name: e.target.value })} />
-        <textarea placeholder="Share your experience" value={fb.body} onChange={(e) => setFb({ ...fb, body: e.target.value })} />
-        {fbErr && <p className="err">{fbErr}</p>}
-        <button className="btn" disabled={!fb.stars && !fb.body}>Submit feedback</button>
-      </form>)}
-    <ul className="comments">{comments.map((c) => <li key={c.id}><strong>{c.author_name}</strong><small> · {new Date(c.created_at).toLocaleDateString()}</small><p>{c.body}</p>{admin && <button className="link" onClick={async () => { await deleteComment(c.id); load(); }}>Delete comment</button>}</li>)}</ul>
+    <Reviews owner={owner} admin={admin} comments={comments} onSend={(fb) => submitFeedback(id, fb)} onDone={load} onDelete={async (cid) => { await deleteComment(cid); load(); }} />
   </>);
 }

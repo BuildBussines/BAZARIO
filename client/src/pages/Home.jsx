@@ -17,7 +17,7 @@ export default function Home() {
       <div className="chips">{['All', ...CATEGORIES].map((c) => <button key={c} className={`chip ${c === cat ? 'active' : ''}`} onClick={() => setCat(c)}>{c}</button>)}</div>
     </section>
     {err && <p className="err">{err}</p>}
-    <section className="grid">{shown.map((s, i) => <ShopCard key={s.id} shop={s} i={i} />)}</section>
+    <section className="grid shops">{shown.map((s, i) => <ShopCard key={s.id} shop={s} i={i} />)}</section>
     {!err && !shown.length && <p className="muted" style={{ textAlign: 'center' }}>No shops found yet.</p>}
   </>);
 }
