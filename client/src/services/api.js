@@ -33,3 +33,5 @@ export const submitFeedback = async (shopId, { stars, name, body }) => {
   if (stars) await supabase.from('ratings').insert({ shop_id: shopId, stars });
   if (body) await supabase.from('comments').insert({ shop_id: shopId, author_name: name || 'Guest', body });
 };
+export const deleteShop = (id) => supabase.from('shops').delete().eq('id', id);
+export const deleteComment = (id) => supabase.from('comments').delete().eq('id', id);

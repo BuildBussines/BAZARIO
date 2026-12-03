@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useText } from '../services/settings';
 import { supabase } from '../services/supabase';
 export default function Auth() {
+  const t = useText();
   const [mode, setMode] = useState('login'); const [f, setF] = useState({ name: '', email: '', password: '' }); const [msg, setMsg] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const submit = async (e) => {
@@ -16,7 +18,7 @@ export default function Auth() {
   };
   return (
     <form onSubmit={submit} className="form narrow">
-      <h2>{mode === 'login' ? 'Welcome back' : 'Open your shop'}</h2>
+      <h2>{mode === 'login' ? t('loginTitle') : t('signupTitle')}</h2>
       <button type="button" className="btn ghost" onClick={google}>Continue with Google</button>
       <p className="muted" style={{ textAlign: 'center', margin: 0 }}>or use email</p>
       {mode === 'signup' && <input placeholder="Your name" required value={f.name} onChange={set('name')} />}
