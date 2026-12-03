@@ -24,7 +24,7 @@ export default function ShopCard({ shop, i }) {
   return (
     <Link to={`/shop/${shop.id}`} className="enter" style={{ animationDelay: `${i * 60}ms` }}>
       <Tilt className="card">
-        <span className="chip">{shop.category}</span>
+        <span className="chip">{shop.category}{shop.country ? ` · ${shop.country}` : ''}</span>
         <h3>{shop.name}</h3>
         <p>{shop.description?.slice(0, 80)}</p>
         <Strip products={shop.products || []} />

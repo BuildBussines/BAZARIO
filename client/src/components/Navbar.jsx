@@ -1,18 +1,15 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { supabase } from '../services/supabase';
+import { Link, NavLink } from 'react-router-dom';
 import { ADMIN_EMAIL } from '../services/settings';
+import MenuDots from './MenuDots';
 export default function Navbar({ session }) {
-  const nav = useNavigate();
   return (
     <header className="nav">
-      <Link to="/" className="logo">BAZARIO</Link>
+      <Link to="/" className="brandlink"><img src="/logo.png" alt="" className="logo-img" /><span className="logo">BAZARIO</span></Link>
       <nav>
         <NavLink to="/">Marketplace</NavLink>
-        {session ? (<>
-          <NavLink to="/my-shop">My shop</NavLink>
-          {session.user.email === ADMIN_EMAIL && <NavLink to="/admin">Admin</NavLink>}
-          <button className="link" onClick={async () => { await supabase.auth.signOut(); nav('/'); }}>Log out</button>
-        </>) : <NavLink to="/auth" className="btn small">Sell with us</NavLink>}
+        {session ? <NavLink to="/my-shop">My shop</NavLink> : <NavLink to="/auth" className="btn small">Sell with us</NavLink>}
+        {session?.user.email === ADMIN_EMAIL && <NavLink to="/admin">Admin</NavLink>}
+        <MenuDots session={session} />
       </nav>
     </header>
   );

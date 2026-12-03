@@ -19,7 +19,7 @@ export default function Shop({ session }) {
   const digits = (shop.contact_phone || '').replace(/\D/g, '');
   return (<>
     <section className="enter">
-      <span className="chip">{shop.category}</span><h1>{shop.name}</h1>
+      <span className="chip">{shop.category}{shop.country ? ` · ${shop.country}` : ''}</span><h1>{shop.name}</h1>
       <p className="lead">{shop.description}</p>
       <div className="row" style={{ justifyContent: 'flex-start', gap: '.6rem' }}><Stars value={avg} /><small>{count ? `${avg.toFixed(1)} · ${count} ratings` : 'No ratings yet'}</small></div>
       {manage && <p><button className="link" onClick={() => setEditShop(!editShop)}>Edit shop details</button>
@@ -34,7 +34,7 @@ export default function Shop({ session }) {
     {manage && <ProductForm key={editing?.id || 'new'} shopId={id} uid={session.user.id} product={editing} onCancel={() => setEditing(null)} onDone={() => { setEditing(null); load(); }} />}
     <h2>Find us</h2>
     <div className="card" style={{ maxWidth: 560 }}>
-      <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{shop.address || 'Address not provided.'}</p>
+      <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{(shop.address || 'Address not provided.') + (shop.country ? '\n' + shop.country : '')}</p>
       {shop.address && <p style={{ margin: '.8rem 0 0' }}><a className="link" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}`}>Open in Google Maps ↗</a></p>}
     </div>
     <h2>Contact</h2>

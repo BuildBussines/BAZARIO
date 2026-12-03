@@ -6,6 +6,7 @@ import Auth from './pages/Auth';
 import MyShop from './pages/MyShop';
 import Shop from './pages/Shop';
 import Product from './pages/Product';
+import Profile from './pages/Profile';
 import Admin from './pages/Admin';
 import { useSession } from './services/hooks';
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/product/:id" element={<Product session={session} />} />
           <Route path="/auth" element={session ? <Navigate to="/my-shop" /> : <Auth />} />
           <Route path="/admin" element={<Admin session={session} />} />
+          <Route path="/profile" element={session ? <Profile session={session} /> : <Navigate to="/auth" />} />
           <Route path="/my-shop" element={session ? <MyShop session={session} /> : <Navigate to="/auth" />} />
         </Routes>
       </main>
