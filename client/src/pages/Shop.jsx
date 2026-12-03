@@ -42,6 +42,7 @@ export default function Shop({ session }) {
       {shop.contact_phone && <p style={{ margin: 0 }}><a href={`tel:${shop.contact_phone}`}>📞 {shop.contact_phone}</a> · <a target="_blank" rel="noreferrer" href={`https://wa.me/${digits}`}>WhatsApp</a></p>}
       {shop.contact_email && <p style={{ margin: '.5rem 0 0' }}><a href={`mailto:${shop.contact_email}`}>✉ {shop.contact_email}</a></p>}
       {!shop.contact_phone && !shop.contact_email && <p style={{ margin: 0 }}>No contact details yet.</p>}
+      {manage && <p style={{ margin: '.8rem 0 0' }}><button className="link" onClick={() => { setEditShop(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>{shop.contact_phone || shop.contact_email ? 'Edit contact' : 'Add contact details'}</button></p>}
     </div>
     <Reviews owner={owner} admin={admin} comments={comments} onSend={(fb) => submitFeedback(id, fb)} onDone={load} onDelete={async (cid) => { await deleteComment(cid); load(); }} />
   </>);
