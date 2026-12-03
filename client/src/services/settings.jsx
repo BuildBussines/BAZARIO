@@ -16,11 +16,14 @@ export const DEFAULTS = {
     footerTagline: 'A marketplace where every entrepreneur can open a shop and grow.',
     credits: 'Crafted with care for entrepreneurs · Powered by React & Supabase'
   },
-  presets: []
+  presets: [],
+  paint: { on: true, color: '#3E5A3F', concentration: 30, speed: 24 }
 };
-const merge = (v = {}) => ({ ...DEFAULTS, ...v, colors: { ...DEFAULTS.colors, ...v.colors }, fonts: { ...DEFAULTS.fonts, ...v.fonts }, texts: { ...DEFAULTS.texts, ...v.texts }, presets: v.presets ?? [] });
-export function applyTheme({ colors, fonts }) {
+const merge = (v = {}) => ({ ...DEFAULTS, ...v, colors: { ...DEFAULTS.colors, ...v.colors }, fonts: { ...DEFAULTS.fonts, ...v.fonts }, texts: { ...DEFAULTS.texts, ...v.texts }, presets: v.presets ?? [], paint: { ...DEFAULTS.paint, ...v.paint } });
+export function applyTheme({ colors, fonts, paint = DEFAULTS.paint }) {
   const r = document.documentElement.style;
+  r.setProperty('--paint-color', paint.color); r.setProperty('--paint-alpha', String((paint.concentration / 100) * 0.6)); r.setProperty('--paint-speed', `${paint.speed}s`);
+  document.documentElement.dataset.paint = paint.on ? 'on' : 'off';
   const m = { bg: '--bg', surface: '--surface', text: '--text', muted: '--muted', line: '--line', accent: '--accent', onAccent: '--on-accent' };
   for (const k in m) r.setProperty(m[k], colors[k]);
   r.setProperty('--font-head', `'${fonts.heading}'`); r.setProperty('--font-body', `'${fonts.body}'`);
