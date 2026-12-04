@@ -17,7 +17,7 @@ export const DEFAULTS = {
     credits: 'Crafted with care for entrepreneurs · Powered by React & Supabase'
   },
   presets: [],
-  paint: { on: true, color: '#3E5A3F', concentration: 55, speed: 24 }
+  paint: { on: true, color: '#3E5A3F', concentration: 42, speed: 24 }
 };
 const merge = (v = {}) => ({ ...DEFAULTS, ...v, colors: { ...DEFAULTS.colors, ...v.colors }, fonts: { ...DEFAULTS.fonts, ...v.fonts }, texts: { ...DEFAULTS.texts, ...v.texts }, presets: v.presets ?? [], paint: { ...DEFAULTS.paint, ...v.paint } });
 export function applyTheme({ colors, fonts, paint = DEFAULTS.paint }) {

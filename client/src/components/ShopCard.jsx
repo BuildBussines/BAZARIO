@@ -23,7 +23,7 @@ function Strip({ products }) {
 }
 export default function ShopCard({ shop, i }) {
   return (
-    <Link to={`/shop/${shop.id}`} className="enter" style={{ animationDelay: `${i * 60}ms` }}>
+    <Link to={`/shop/${shop.id}`} className="rv" style={{ '--d': `${(i % 3) * 90}ms` }}>
       <Tilt className="card">
         <FavButton shopId={shop.id} />
         <span className="chip">{shop.category}{shop.country ? ` · ${shop.country}` : ''}</span>

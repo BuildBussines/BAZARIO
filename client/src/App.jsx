@@ -8,6 +8,7 @@ import Shop from './pages/Shop';
 import Product from './pages/Product';
 import Profile from './pages/Profile';
 import Favorites from './pages/Favorites';
+import Motion from './components/Motion';
 import PaintBackground from './components/PaintBackground';
 import { FavoritesProvider } from './services/favorites';
 import Admin from './pages/Admin';
@@ -18,6 +19,7 @@ export default function App() {
   return (
     <FavoritesProvider session={session}>
     <PaintBackground />
+    <Motion />
     <div className="app">
       <Navbar session={session} />
       <main key={loc.pathname} className="page">
