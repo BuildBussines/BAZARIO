@@ -24,12 +24,11 @@ export default function Admin({ session }) {
       {Object.entries(COLORS).map(([k, label]) => <label key={k} className="arow">{label}<span><input type="color" value={d.colors[k]} onChange={(e) => up('colors', k, e.target.value)} /> <code>{d.colors[k]}</code></span></label>)}
       <h2>Fonts</h2>
       {['heading', 'body'].map((k) => <label key={k} className="arow">{k === 'heading' ? 'Headings' : 'Body text'}<select value={d.fonts[k]} onChange={(e) => up('fonts', k, e.target.value)}>{FONTS.map((f) => <option key={f} style={{ fontFamily: f }}>{f}</option>)}</select></label>)}
-      <h2>Paint background</h2>
-      <p className="muted" style={{ margin: 0 }}>Paint pours in from the right edge, across the middle of every page.</p>
-      <label className="arow">Show paint<input type="checkbox" checked={d.paint.on} onChange={(e) => upPaint('on', e.target.checked)} style={{ width: 'auto' }} /></label>
-      <label className="arow">Paint colour<span><input type="color" value={d.paint.color} onChange={(e) => upPaint('color', e.target.value)} /> <code>{d.paint.color}</code></span></label>
-      <label>Concentration: {d.paint.concentration}%<input type="range" min="0" max="100" value={d.paint.concentration} onChange={(e) => upPaint('concentration', +e.target.value)} /></label>
-      <label>Flow time: {d.paint.speed}s per pour (higher = slower)<input type="range" min="8" max="60" value={d.paint.speed} onChange={(e) => upPaint('speed', +e.target.value)} /></label>
+      <h2>Silk wave background</h2>
+      <p className="muted" style={{ margin: 0 }}>A colourful silk ribbon flows across the middle of every page, behind your content.</p>
+      <label className="arow">Show silk wave<input type="checkbox" checked={d.paint.on} onChange={(e) => upPaint('on', e.target.checked)} style={{ width: 'auto' }} /></label>
+      <label>Opacity: {d.paint.concentration}%<input type="range" min="0" max="100" value={d.paint.concentration} onChange={(e) => upPaint('concentration', +e.target.value)} /></label>
+      <label>Flow time: {d.paint.speed}s (higher = slower)<input type="range" min="8" max="60" value={d.paint.speed} onChange={(e) => upPaint('speed', +e.target.value)} /></label>
       <h2>Page texts</h2>
       {Object.entries(TEXTS).map(([k, label]) => <label key={k}>{label}<textarea rows={['heroSub', 'credits', 'createShopIntro'].includes(k) ? 2 : 1} value={d.texts[k]} onChange={(e) => up('texts', k, e.target.value)} /></label>)}
       {msg && <p className="err">{msg}</p>}
