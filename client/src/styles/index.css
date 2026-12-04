@@ -97,15 +97,6 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}img{max-width:100%}
 .tag.inline{position:static;display:inline-block}.price-wrap s{font-size:.85em}
 
 
-.paint{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+
+.paint{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 html[data-paint=off] .paint{display:none}
-.paint .layer{position:absolute;inset:0}
-.paint .l2{transform:translateY(-8vh) scaleY(-.7)}.paint .l3{transform:translateY(10vh) scaleY(.85)}
-.paint svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:right center;transform:scaleX(0);opacity:0;will-change:transform;animation:pour var(--paint-speed,24s) cubic-bezier(.45,.05,.3,1) infinite}
-.paint .l1 svg{--m:1}.paint .l2 svg{--m:.75;animation-delay:-8s}.paint .l3 svg{--m:.55;animation-delay:-15s}
-.paint .base{fill:var(--paint-color)}.paint .shade{fill:color-mix(in srgb,var(--paint-color) 65%,#000);opacity:.55}
-@keyframes pour{0%{transform:scaleX(0);opacity:calc(var(--paint-alpha,.4)*var(--m,1))}
-  55%{transform:scaleX(1);opacity:calc(var(--paint-alpha,.4)*var(--m,1))}
-  85%{transform:scaleX(1.03);opacity:calc(var(--paint-alpha,.4)*var(--m,1))}
-  100%{transform:scaleX(1.05);opacity:0}}
-@media (prefers-reduced-motion:reduce){.paint{display:none}}
