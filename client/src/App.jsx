@@ -11,6 +11,7 @@ import Favorites from './pages/Favorites';
 import Motion from './components/Motion';
 import PaintBackground from './components/PaintBackground';
 import { FavoritesProvider } from './services/favorites';
+import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
 import { useSession } from './services/hooks';
 export default function App() {
@@ -22,7 +23,7 @@ export default function App() {
     <Motion />
     <div className="app">
       <Navbar session={session} />
-      <main key={loc.pathname} className={`page${loc.pathname === '/admin' ? ' wide' : ''}`}>
+      <main key={loc.pathname} className={`page${['/admin', '/dashboard'].includes(loc.pathname) ? ' wide' : ''}`}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/shop/:id" element={<Shop session={session} />} />
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/admin" element={<Admin session={session} />} />
           <Route path="/profile" element={session ? <Profile session={session} /> : <Navigate to="/auth" />} />
           <Route path="/favorites" element={session ? <Favorites /> : <Navigate to="/auth" />} />
+          <Route path="/dashboard" element={session ? <Dashboard session={session} /> : <Navigate to="/auth" />} />
           <Route path="/my-shop" element={session ? <MyShop session={session} /> : <Navigate to="/auth" />} />
         </Routes>
       </main>

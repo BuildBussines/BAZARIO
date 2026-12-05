@@ -15,6 +15,7 @@ export default function MenuDots({ session }) {
       {open && <div className="menu-pop">
         <label>Country<select value={country} onChange={(e) => setCountry(e.target.value)}><option value="All">All countries</option>{COUNTRIES.map((c) => <option key={c}>{c}</option>)}</select></label>
         {session ? <>
+          <Link to="/dashboard" onClick={close}>Seller dashboard</Link>
           <Link to="/profile" onClick={close}>My profile</Link>
           <Link to="/favorites" onClick={close}>♥ My favourites</Link>
           <button className="link" onClick={async () => { await supabase.auth.signOut(); close(); nav('/'); }}>Log out</button>

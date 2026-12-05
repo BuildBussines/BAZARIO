@@ -20,12 +20,18 @@ export const DEFAULTS = {
   paint: { on: true, color: '#3E5A3F', concentration: 65, speed: 24, style: 0, blur: 15 }
 };
 const merge = (v = {}) => ({ ...DEFAULTS, ...v, colors: { ...DEFAULTS.colors, ...v.colors }, fonts: { ...DEFAULTS.fonts, ...v.fonts }, texts: { ...DEFAULTS.texts, ...v.texts }, presets: v.presets ?? [], paint: { ...DEFAULTS.paint, ...v.paint } });
+const _rgb = (h) => (/^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : [0, 0, 0]);
+const _a = (h, p) => { const [r, g, b] = _rgb(h); return `rgba(${r},${g},${b},${p / 100})`; };
+const _mix = (h1, h2, w) => { const a = _rgb(h1), b = _rgb(h2); return `rgb(${a.map((v, i) => Math.round(v * w + b[i] * (1 - w))).join(',')})`; };
+const ACC_P = [5, 8, 9, 14, 22, 35, 38, 45, 60, 70], SUR_P = [70, 78, 86];
 export function applyTheme({ colors, fonts, paint = DEFAULTS.paint }) {
   const r = document.documentElement.style;
   r.setProperty('--paint-color', paint.color); r.setProperty('--paint-alpha', String(Math.pow(paint.concentration / 100, 0.7) * 0.9)); r.setProperty('--paint-speed', `${paint.speed}s`); r.setProperty('--paint-style', String(paint.style ?? 0)); r.setProperty('--paint-blur', String(paint.blur ?? 15));
   document.documentElement.dataset.paint = paint.on ? 'on' : 'off';
   const m = { bg: '--bg', surface: '--surface', text: '--text', muted: '--muted', line: '--line', accent: '--accent', onAccent: '--on-accent' };
   for (const k in m) r.setProperty(m[k], colors[k]);
+  ACC_P.forEach((p) => r.setProperty(`--accent-a${p}`, _a(colors.accent, p))); SUR_P.forEach((p) => r.setProperty(`--surface-a${p}`, _a(colors.surface, p)));
+  r.setProperty('--accent-2', _mix(colors.accent, colors.text, 0.78)); r.setProperty('--glow2', _mix(colors.accent, '#7B2CFF', 0.6).replace('rgb(', 'rgba(').replace(')', ',0.4)'));
   r.setProperty('--font-head', `'${fonts.heading}'`); r.setProperty('--font-body', `'${fonts.body}'`);
   let l = document.getElementById('dyn-fonts');
   if (!l) { l = document.createElement('link'); l.id = 'dyn-fonts'; l.rel = 'stylesheet'; document.head.appendChild(l); }

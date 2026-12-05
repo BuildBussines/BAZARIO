@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getShopBundle, submitFeedback, deleteProduct, deleteShop, deleteComment, updateShop } from '../services/api';
 import { ADMIN_EMAIL } from '../services/settings';
 import ProductCard from '../components/ProductCard';
@@ -23,7 +23,7 @@ export default function Shop({ session }) {
       <span className="chip">{shop.category}{shop.country ? ` · ${shop.country}` : ''}</span><span className="favwrap"><FavButton shopId={id} /></span><h1>{shop.name}</h1>
       <p className="lead">{shop.description}</p>
       <div className="row" style={{ justifyContent: 'flex-start', gap: '.6rem' }}><Stars value={avg} /><small>{count ? `${avg.toFixed(1)} · ${count} ratings` : 'No ratings yet'}</small></div>
-      {manage && <p><button className="link" onClick={() => setEditShop(!editShop)}>Edit shop details</button>
+      {manage && <p><button className="link" onClick={() => setEditShop(!editShop)}>Edit shop details</button>{owner && <> · <Link className="link" to="/dashboard">Dashboard</Link></>}
         {admin && <> · <button className="link" onClick={async () => { if (confirm('Delete this whole shop?')) { await deleteShop(id); nav('/'); } }}>Delete shop (admin)</button></>}</p>}
     </section>
     {editShop && <ShopForm initial={shop} label="Save shop" onCancel={() => setEditShop(false)} onSubmit={async (v) => { const r = await updateShop(id, v); if (r.error) return r; setEditShop(false); load(); }} />}

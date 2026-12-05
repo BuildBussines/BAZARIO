@@ -113,3 +113,7 @@ create policy "fav read own" on public.favorites for select to authenticated usi
 create policy "fav add own" on public.favorites for insert to authenticated with check (user_id = auth.uid());
 create policy "fav delete own" on public.favorites for delete to authenticated using (user_id = auth.uid());
 grant select, insert, delete on public.favorites to authenticated;
+
+-- Seller dashboard: let a shop owner count who saved their shop
+create policy "fav owner count" on public.favorites for select to authenticated
+  using (exists (select 1 from public.shops s where s.id = shop_id and s.owner_id = auth.uid()));

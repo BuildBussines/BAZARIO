@@ -14,6 +14,7 @@ export default function Profile({ session }) {
       <p className="muted" style={{ margin: 0 }}>{u.email}{u.email === ADMIN_EMAIL && ' · Admin'}</p>
       <p className="muted" style={{ margin: 0 }}>Signed in with {u.app_metadata?.provider || 'email'} · Joined {new Date(u.created_at).toLocaleDateString()}</p>
       {shop === undefined ? null : shop ? <Link className="btn" to={`/shop/${shop.id}`}>Go to my shop: {shop.name}</Link> : <Link className="btn" to="/my-shop">Open your shop</Link>}
+      <Link className="btn ghost" to="/dashboard">Seller dashboard</Link>
       <button className="link" onClick={async () => { await supabase.auth.signOut(); nav('/'); }}>Log out</button>
     </div>
   );
