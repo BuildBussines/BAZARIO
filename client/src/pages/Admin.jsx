@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSettings, applyTheme, FONTS, DEFAULTS, PRESETS, ADMIN_EMAIL } from '../services/settings';
 const TEXTS = { heroBrand: 'Home: big brand name', heroTitle: 'Home: sub-heading', heroSub: 'Home: description', searchPlaceholder: 'Home: search box text', createShopTitle: 'Create shop: title', createShopIntro: 'Create shop: intro', loginTitle: 'Login: title', signupTitle: 'Sign-up: title', footerTagline: 'Footer: tagline', credits: 'Footer: credits line' };
 const COLORS = { bg: 'Page background', surface: 'Cards & inputs', text: 'Main text', muted: 'Soft text', line: 'Borders', accent: 'Buttons & highlights', onAccent: 'Text on buttons' };
+const STYLES = ['Silk ribbons', 'Aurora curtains', 'Liquid chrome', 'Neon strings', 'Soft gradient flow'];
 export default function Admin({ session }) {
   const { s, save } = useSettings(); const [d, setD] = useState(s); const [msg, setMsg] = useState(''); const [pname, setPname] = useState(''); const saved = useRef(s); saved.current = s;
   useEffect(() => { applyTheme(d); }, [d]);
@@ -24,9 +25,10 @@ export default function Admin({ session }) {
       {Object.entries(COLORS).map(([k, label]) => <label key={k} className="arow">{label}<span><input type="color" value={d.colors[k]} onChange={(e) => up('colors', k, e.target.value)} /> <code>{d.colors[k]}</code></span></label>)}
       <h2>Fonts</h2>
       {['heading', 'body'].map((k) => <label key={k} className="arow">{k === 'heading' ? 'Headings' : 'Body text'}<select value={d.fonts[k]} onChange={(e) => up('fonts', k, e.target.value)}>{FONTS.map((f) => <option key={f} style={{ fontFamily: f }}>{f}</option>)}</select></label>)}
-      <h2>Silk wave background</h2>
-      <p className="muted" style={{ margin: 0 }}>A colourful silk ribbon flows across the middle of every page, behind your content.</p>
-      <label className="arow">Show silk wave<input type="checkbox" checked={d.paint.on} onChange={(e) => upPaint('on', e.target.checked)} style={{ width: 'auto' }} /></label>
+      <h2>Animated strip background</h2>
+      <p className="muted" style={{ margin: 0 }}>A colourful animated strip flows across the middle of every page, behind your content. Pick a style below.</p>
+      <label className="arow">Show animated strip<input type="checkbox" checked={d.paint.on} onChange={(e) => upPaint('on', e.target.checked)} style={{ width: 'auto' }} /></label>
+      <label className="arow">Strip style<select value={d.paint.style ?? 0} onChange={(e) => upPaint('style', +e.target.value)}>{STYLES.map((n, k) => <option key={n} value={k}>{n}</option>)}</select></label>
       <label>Opacity: {d.paint.concentration}%<input type="range" min="0" max="100" value={d.paint.concentration} onChange={(e) => upPaint('concentration', +e.target.value)} /></label>
       <label>Flow time: {d.paint.speed}s (higher = slower)<input type="range" min="8" max="60" value={d.paint.speed} onChange={(e) => upPaint('speed', +e.target.value)} /></label>
       <h2>Page texts</h2>

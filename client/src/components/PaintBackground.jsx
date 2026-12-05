@@ -16,12 +16,12 @@ export default function PaintBackground() {
     gl.useProgram(prog);
     const U = (n) => gl.getUniformLocation(prog, n);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let p = { color: [0.24, 0.35, 0.25], alpha: 0.5, period: 24, on: true };
+    let p = { color: [0.24, 0.35, 0.25], alpha: 0.5, period: 24, on: true, style: 0 };
     const read = () => {
       const cs = getComputedStyle(document.documentElement); const hex = cs.getPropertyValue('--paint-color').trim();
       if (/^#[0-9a-f]{6}$/i.test(hex)) p.color = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
       p.alpha = parseFloat(cs.getPropertyValue('--paint-alpha')) || 0; p.period = parseFloat(cs.getPropertyValue('--paint-speed')) || 24;
-      p.on = document.documentElement.dataset.paint !== 'off';
+      p.on = document.documentElement.dataset.paint !== 'off'; p.style = parseInt(cs.getPropertyValue('--paint-style'), 10) || 0;
     };
     const resize = () => { const s = 0.5; c.width = Math.max(2, Math.floor(innerWidth * s)); c.height = Math.max(2, Math.floor(innerHeight * s)); gl.viewport(0, 0, c.width, c.height); };
     resize(); window.addEventListener('resize', resize);
@@ -34,7 +34,7 @@ export default function PaintBackground() {
       if (!p.on) return;
       if (reduce && (n - 1) % 15 !== 0) return;
       gl.uniform2f(U('u_res'), c.width, c.height); gl.uniform1f(U('u_time'), (now - t0) / 1000);
-      gl.uniform1f(U('u_alpha'), p.alpha); gl.uniform1f(U('u_period'), p.period); gl.uniform1f(U('u_still'), reduce ? 1 : 0);
+      gl.uniform1f(U('u_alpha'), p.alpha); gl.uniform1f(U('u_period'), p.period); gl.uniform1f(U('u_style'), p.style); gl.uniform1f(U('u_still'), reduce ? 1 : 0);
       gl.uniform3f(U('u_color'), ...p.color); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     raf = requestAnimationFrame(frame);
