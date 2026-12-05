@@ -22,7 +22,7 @@ export default function App() {
     <Motion />
     <div className="app">
       <Navbar session={session} />
-      <main key={loc.pathname} className="page">
+      <main key={loc.pathname} className={`page${loc.pathname === '/admin' ? ' wide' : ''}`}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/shop/:id" element={<Shop session={session} />} />

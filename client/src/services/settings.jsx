@@ -17,12 +17,12 @@ export const DEFAULTS = {
     credits: 'Crafted with care for entrepreneurs · Powered by React & Supabase'
   },
   presets: [],
-  paint: { on: true, color: '#3E5A3F', concentration: 42, speed: 24, style: 0 }
+  paint: { on: true, color: '#3E5A3F', concentration: 65, speed: 24, style: 0, blur: 15 }
 };
 const merge = (v = {}) => ({ ...DEFAULTS, ...v, colors: { ...DEFAULTS.colors, ...v.colors }, fonts: { ...DEFAULTS.fonts, ...v.fonts }, texts: { ...DEFAULTS.texts, ...v.texts }, presets: v.presets ?? [], paint: { ...DEFAULTS.paint, ...v.paint } });
 export function applyTheme({ colors, fonts, paint = DEFAULTS.paint }) {
   const r = document.documentElement.style;
-  r.setProperty('--paint-color', paint.color); r.setProperty('--paint-alpha', String(Math.pow(paint.concentration / 100, 0.7) * 0.9)); r.setProperty('--paint-speed', `${paint.speed}s`); r.setProperty('--paint-style', String(paint.style ?? 0));
+  r.setProperty('--paint-color', paint.color); r.setProperty('--paint-alpha', String(Math.pow(paint.concentration / 100, 0.7) * 0.9)); r.setProperty('--paint-speed', `${paint.speed}s`); r.setProperty('--paint-style', String(paint.style ?? 0)); r.setProperty('--paint-blur', String(paint.blur ?? 15));
   document.documentElement.dataset.paint = paint.on ? 'on' : 'off';
   const m = { bg: '--bg', surface: '--surface', text: '--text', muted: '--muted', line: '--line', accent: '--accent', onAccent: '--on-accent' };
   for (const k in m) r.setProperty(m[k], colors[k]);
@@ -49,11 +49,16 @@ export function SettingsProvider({ children }) {
 
 const P = (name, bg, surface, text, muted, line, accent, onAccent, heading, body) => ({ name, colors: { bg, surface, text, muted, line, accent, onAccent }, fonts: { heading, body } });
 export const PRESETS = [
-  P('Sage Light', '#F4F5EE', '#FFFFFF', '#0F1F17', '#6B7F67', '#DDE0D0', '#3E5A3F', '#FFFFFF', 'Jost', 'Inter'),
-  P('Blush Rose', '#FBF3F1', '#FFFFFF', '#3A1F2B', '#9A7480', '#EBD6D3', '#B4577A', '#FFFFFF', 'Playfair Display', 'DM Sans'),
-  P('Ocean Mist', '#F0F5F8', '#FFFFFF', '#10263A', '#5F7C93', '#D5E1EA', '#2B6C99', '#FFFFFF', 'Outfit', 'Inter'),
-  P('Sand & Clay', '#F7F1E8', '#FFFDF9', '#3B2A1F', '#8C7660', '#E6DAC8', '#B5693C', '#FFFFFF', 'Cormorant Garamond', 'Work Sans'),
-  P('Lavender', '#F5F2FA', '#FFFFFF', '#231B3A', '#7C6F9B', '#DFD8EE', '#6B4FA3', '#FFFFFF', 'Sora', 'Nunito'),
-  P('Mono Charcoal', '#F5F5F5', '#FFFFFF', '#111111', '#777777', '#E2E2E2', '#111111', '#FFFFFF', 'Space Grotesk', 'Inter'),
-  P('Midnight Forest', '#0F1F17', '#1E3A2E', '#C7CBB8', '#6B7F67', '#3D4337', '#C7CBB8', '#0F1F17', 'Jost', 'Inter')
+  P('Royal Indigo', '#F3F4FB', '#FFFFFF', '#1E2145', '#6B6F9A', '#E1E3F2', '#4E5BD6', '#FFFFFF', 'Poppins', 'Inter'),
+  P('Emerald Fresh', '#F0F8F4', '#FFFFFF', '#0B2E22', '#5B8A78', '#D3EADF', '#0F9D6E', '#FFFFFF', 'Outfit', 'Inter'),
+  P('Sunset Coral', '#FFF5F0', '#FFFFFF', '#3A1A14', '#A06A5B', '#F5DDD3', '#F2613F', '#FFFFFF', 'Playfair Display', 'DM Sans'),
+  P('Ocean Breeze', '#EEF6FB', '#FFFFFF', '#0C2A40', '#5E8AA8', '#D2E5F1', '#1688D6', '#FFFFFF', 'Sora', 'Inter'),
+  P('Rose Gold', '#FBF1F0', '#FFFAF9', '#3B2326', '#A27C80', '#F0D9D8', '#C9788A', '#FFFFFF', 'Cormorant Garamond', 'Work Sans'),
+  P('Golden Hour', '#FFF9EC', '#FFFFFF', '#3A2C0B', '#9A8445', '#F1E4BE', '#E3A008', '#FFFFFF', 'Fraunces', 'Inter'),
+  P('Lavender Dream', '#F6F2FF', '#FFFFFF', '#241A45', '#8574B5', '#E3DAF7', '#7C4DFF', '#FFFFFF', 'Outfit', 'Nunito'),
+  P('Berry Pop', '#FFF1F6', '#FFFFFF', '#3D1230', '#A5688F', '#F7D6E6', '#D81B7A', '#FFFFFF', 'Poppins', 'DM Sans'),
+  P('Pure Minimal', '#FFFFFF', '#FAFAFA', '#111111', '#6F6F6F', '#E8E8E8', '#111111', '#FFFFFF', 'Space Grotesk', 'Inter'),
+  P('Midnight Navy', '#0B1220', '#131C30', '#E6ECF8', '#7C8BAA', '#25324F', '#4C8DFF', '#FFFFFF', 'Space Grotesk', 'Inter'),
+  P('Charcoal Gold', '#121212', '#1C1C1C', '#F2EDE3', '#A39B88', '#2E2E2E', '#D4AF37', '#121212', 'Playfair Display', 'Inter'),
+  P('Forest Night', '#0E1A14', '#16271E', '#DDE8DF', '#7FA08A', '#25382D', '#3FCB7E', '#08130D', 'Jost', 'Inter')
 ];

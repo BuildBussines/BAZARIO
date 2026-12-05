@@ -1,41 +1,80 @@
-import { useEffect, useRef, useState } from 'react';
-import { useSettings, applyTheme, FONTS, DEFAULTS, PRESETS, ADMIN_EMAIL } from '../services/settings';
-const TEXTS = { heroBrand: 'Home: big brand name', heroTitle: 'Home: sub-heading', heroSub: 'Home: description', searchPlaceholder: 'Home: search box text', createShopTitle: 'Create shop: title', createShopIntro: 'Create shop: intro', loginTitle: 'Login: title', signupTitle: 'Sign-up: title', footerTagline: 'Footer: tagline', credits: 'Footer: credits line' };
-const COLORS = { bg: 'Page background', surface: 'Cards & inputs', text: 'Main text', muted: 'Soft text', line: 'Borders', accent: 'Buttons & highlights', onAccent: 'Text on buttons' };
-const STYLES = ['Silk ribbons', 'Aurora curtains', 'Liquid chrome', 'Neon strings', 'Soft gradient flow'];
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { supabase } from '../services/supabase';
+import { ADMIN_EMAIL } from '../services/settings';
+import { deleteShop, deleteProduct, deleteComment, finalPrice } from '../services/api';
+import AreaChart from '../components/admin/AreaChart';
+import Appearance from '../components/admin/Appearance';
+const NAV = [['overview', '◧', 'Dashboard'], ['shops', '⌂', 'Shops'], ['products', '▣', 'Products'], ['reviews', '✎', 'Reviews'], ['look', '✦', 'Appearance']];
+const BARS = ['var(--accent)', '#2fa36b', '#e0a21a', '#d64545', '#3a9bd9'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const now = new Date();
+const LABELS = Array.from({ length: 12 }, (_, i) => MON[new Date(now.getFullYear(), now.getMonth() - (11 - i), 1).getMonth()]);
+const monthly = (rows) => { const out = Array(12).fill(0); rows.forEach((r) => { const d = new Date(r.created_at); const k = (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth(); if (k >= 0 && k < 12) out[11 - k]++; }); return out; };
+const fmt = (d) => new Date(d).toLocaleDateString();
 export default function Admin({ session }) {
-  const { s, save } = useSettings(); const [d, setD] = useState(s); const [msg, setMsg] = useState(''); const [pname, setPname] = useState(''); const saved = useRef(s); saved.current = s;
-  useEffect(() => { applyTheme(d); }, [d]);
-  useEffect(() => () => applyTheme(saved.current), []);
-  if (session?.user.email !== ADMIN_EMAIL) return <p className="err">Admins only.</p>;
-  const up = (grp, k, v) => setD({ ...d, [grp]: { ...d[grp], [k]: v } });
-  const apply = (p) => setD({ ...d, colors: { ...p.colors }, fonts: { ...p.fonts }, paint: { ...d.paint, color: p.paint?.color || p.colors.accent } });
-  const upPaint = (k, v) => setD({ ...d, paint: { ...d.paint, [k]: v } });
-  const addPreset = () => { const n = pname.trim(); if (!n) return; setD({ ...d, presets: [...d.presets.filter((x) => x.name !== n), { name: n, colors: d.colors, fonts: d.fonts, paint: d.paint }] }); setPname(''); setMsg('Preset added — press Save changes to keep it.'); };
-  const submit = async (e) => { e.preventDefault(); const r = await save(d); setMsg(r.error ? r.error.message : 'Saved ✓ — live for everyone'); };
-  const chip = (p, del) => <span key={p.name} className="preset"><button type="button" className="link" onClick={() => apply(p)}><i style={{ background: p.colors.bg }} /><i style={{ background: p.colors.accent }} /> {p.name}</button>{del && <button type="button" className="link" onClick={() => setD({ ...d, presets: d.presets.filter((x) => x.name !== p.name) })}>✕</button>}</span>;
+  const [tab, setTab] = useState('overview'); const [d, setD] = useState(null); const [q, setQ] = useState('');
+  const admin = session?.user.email === ADMIN_EMAIL;
+  const load = async () => {
+    const [s, p, r, c] = await Promise.all([
+      supabase.from('shops').select('id,name,category,country,owner_name,created_at'),
+      supabase.from('products').select('id,title,price,discount_percent,shop_id,created_at'),
+      supabase.from('ratings').select('stars,created_at'),
+      supabase.from('comments').select('id,author_name,body,created_at,shop_id,product_id').order('created_at', { ascending: false }).limit(200)]);
+    setD({ shops: s.data || [], products: p.data || [], ratings: r.data || [], comments: c.data || [] });
+  };
+  useEffect(() => { if (admin) load(); }, [admin]);
+  const names = useMemo(() => Object.fromEntries((d?.shops || []).map((s) => [s.id, s.name])), [d]);
+  const pc = useMemo(() => { const m = {}; (d?.products || []).forEach((p) => { m[p.shop_id] = (m[p.shop_id] || 0) + 1; }); return m; }, [d]);
+  if (!admin) return <p className="err">Admins only.</p>;
+  const title = NAV.find((n) => n[0] === tab)[2];
+  const delShop = async (id) => { if (confirm('Delete this shop and all its products?')) { await deleteShop(id); load(); } };
+  const shopRows = (rows) => (
+    <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Shop</th><th>Category</th><th>Country</th><th>Products</th><th>Created</th><th /></tr></thead>
+      <tbody>{rows.map((s) => <tr key={s.id}><td><Link to={`/shop/${s.id}`}>{s.name}</Link></td><td><span className="chip">{s.category}</span></td><td>{s.country || '–'}</td><td>{pc[s.id] || 0}</td><td>{fmt(s.created_at)}</td>
+        <td><Link className="btn small" to={`/shop/${s.id}`}>View</Link> <button className="link danger" onClick={() => delShop(s.id)}>Delete</button></td></tr>)}
+        {!rows.length && <tr><td colSpan="6" className="muted">Nothing here yet.</td></tr>}</tbody></table></div>);
+  let body = null;
+  if (tab === 'look') body = <section className="panel"><Appearance session={session} /></section>;
+  else if (!d) body = <p className="muted">Loading…</p>;
+  else if (tab === 'overview') {
+    const sum = d.ratings.reduce((a, b) => a + b.stars, 0); const m0 = (rows) => monthly(rows)[11];
+    const stats = [['Shops', d.shops.length, `${m0(d.shops)} new this month`, '⌂', 'var(--accent)'], ['Products', d.products.length, `${m0(d.products)} added this month`, '▣', '#2fa36b'],
+      ['Average rating', d.ratings.length ? (sum / d.ratings.length).toFixed(1) + ' ★' : '–', `${d.ratings.length} ratings`, '★', '#e0a21a'], ['Comments', d.comments.length, 'Latest 200 shown', '✎', '#d64545']];
+    const cats = Object.entries(d.shops.reduce((a, s) => ({ ...a, [s.category]: (a[s.category] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const recent = [...d.shops].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
+    body = (<>
+      <div className="stats">{stats.map(([l, v, sub, ic, col]) => <div className="stat" key={l} style={{ '--c': col }}><div><small>{l}</small><strong>{v}</strong><em>{sub}</em></div><span className="sicon">{ic}</span></div>)}</div>
+      <div className="dgrid">
+        <section className="panel"><div className="phead"><h3>Monthly recap</h3><span className="legend"><i style={{ background: 'var(--accent)' }} />Shops <i style={{ background: '#2fa36b' }} />Products</span></div>
+          <AreaChart labels={LABELS} series={[{ values: monthly(d.shops), color: 'var(--accent)' }, { values: monthly(d.products), color: '#2fa36b' }]} /></section>
+        <section className="panel"><div className="phead"><h3>Shops by category</h3></div>
+          {cats.map(([c, n], k) => <div key={c} className="prow"><div className="row"><span>{c}</span><small>{n} shop{n > 1 ? 's' : ''}</small></div><div className="bar"><b style={{ width: `${(n / d.shops.length) * 100}%`, background: BARS[k] }} /></div></div>)}
+          {!cats.length && <p className="muted">No shops yet.</p>}</section>
+      </div>
+      <div className="dgrid">
+        <section className="panel"><div className="phead"><h3>Recent shops</h3><button className="link" onClick={() => setTab('shops')}>View all</button></div>{shopRows(recent)}</section>
+        <section className="panel"><div className="phead"><h3>Latest reviews</h3><button className="link" onClick={() => setTab('reviews')}>View all</button></div>
+          {d.comments.slice(0, 4).map((c) => <div key={c.id} className="msg"><strong>{c.author_name}</strong><small> · {fmt(c.created_at)}</small><p>{c.body}</p></div>)}
+          {!d.comments.length && <p className="muted">No reviews yet.</p>}</section>
+      </div></>);
+  } else if (tab === 'shops') body = <section className="panel"><div className="phead"><h3>All shops ({d.shops.length})</h3><input className="dsearch" placeholder="Search shops…" value={q} onChange={(e) => setQ(e.target.value)} /></div>{shopRows(d.shops.filter((s) => s.name.toLowerCase().includes(q.toLowerCase())))}</section>;
+  else if (tab === 'products') body = (
+    <section className="panel"><div className="phead"><h3>All products ({d.products.length})</h3><input className="dsearch" placeholder="Search products…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+      <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Product</th><th>Shop</th><th>Price</th><th>Discount</th><th>Added</th><th /></tr></thead><tbody>
+        {d.products.filter((p) => p.title.toLowerCase().includes(q.toLowerCase())).map((p) => <tr key={p.id}><td><Link to={`/product/${p.id}`}>{p.title}</Link></td><td>{names[p.shop_id] || '–'}</td><td>Rs {finalPrice(p).toLocaleString()}</td><td>{p.discount_percent ? `-${p.discount_percent}%` : '–'}</td><td>{fmt(p.created_at)}</td>
+          <td><button className="link danger" onClick={async () => { if (confirm('Delete this product?')) { await deleteProduct(p.id); load(); } }}>Delete</button></td></tr>)}</tbody></table></div></section>);
+  else if (tab === 'reviews') body = (
+    <section className="panel"><div className="phead"><h3>Comments ({d.comments.length})</h3></div>
+      {d.comments.map((c) => <div key={c.id} className="msg"><strong>{c.author_name}</strong><small> · {fmt(c.created_at)} · on {names[c.shop_id] || 'a shop'}{c.product_id ? ' (product)' : ''}</small><p>{c.body}</p>
+        <button className="link danger" onClick={async () => { await deleteComment(c.id); load(); }}>Delete</button></div>)}{!d.comments.length && <p className="muted">No comments yet.</p>}</section>);
   return (
-    <form onSubmit={submit} className="form admin">
-      <h1 style={{ fontSize: '2rem' }}>Admin panel</h1><p className="muted">Changes preview instantly. Press Save to publish them to the whole site.</p>
-      <h2>Preset themes</h2>
-      <div className="presets">{PRESETS.map((p) => chip(p, false))}</div>
-      {d.presets.length > 0 && <><p className="muted" style={{ margin: 0 }}>Your saved presets</p><div className="presets">{d.presets.map((p) => chip(p, true))}</div></>}
-      <div className="arow"><input placeholder="Name this theme…" value={pname} onChange={(e) => setPname(e.target.value)} /><button type="button" className="btn small" onClick={addPreset}>Save as preset</button></div>
-      <h2>Colours</h2>
-      {Object.entries(COLORS).map(([k, label]) => <label key={k} className="arow">{label}<span><input type="color" value={d.colors[k]} onChange={(e) => up('colors', k, e.target.value)} /> <code>{d.colors[k]}</code></span></label>)}
-      <h2>Fonts</h2>
-      {['heading', 'body'].map((k) => <label key={k} className="arow">{k === 'heading' ? 'Headings' : 'Body text'}<select value={d.fonts[k]} onChange={(e) => up('fonts', k, e.target.value)}>{FONTS.map((f) => <option key={f} style={{ fontFamily: f }}>{f}</option>)}</select></label>)}
-      <h2>Animated strip background</h2>
-      <p className="muted" style={{ margin: 0 }}>A colourful animated strip flows across the middle of every page, behind your content. Pick a style below.</p>
-      <label className="arow">Show animated strip<input type="checkbox" checked={d.paint.on} onChange={(e) => upPaint('on', e.target.checked)} style={{ width: 'auto' }} /></label>
-      <label className="arow">Strip style<select value={d.paint.style ?? 0} onChange={(e) => upPaint('style', +e.target.value)}>{STYLES.map((n, k) => <option key={n} value={k}>{n}</option>)}</select></label>
-      <label>Opacity: {d.paint.concentration}%<input type="range" min="0" max="100" value={d.paint.concentration} onChange={(e) => upPaint('concentration', +e.target.value)} /></label>
-      <label>Flow time: {d.paint.speed}s (higher = slower)<input type="range" min="8" max="60" value={d.paint.speed} onChange={(e) => upPaint('speed', +e.target.value)} /></label>
-      <h2>Page texts</h2>
-      {Object.entries(TEXTS).map(([k, label]) => <label key={k}>{label}<textarea rows={['heroSub', 'credits', 'createShopIntro'].includes(k) ? 2 : 1} value={d.texts[k]} onChange={(e) => up('texts', k, e.target.value)} /></label>)}
-      {msg && <p className="err">{msg}</p>}
-      <button className="btn">Save changes</button>
-      <button type="button" className="link" onClick={() => setD({ ...DEFAULTS, presets: d.presets })}>Reset to defaults (then Save)</button>
-    </form>
+    <div className="dash">
+      <aside className="dside"><h4>BAZARIO Admin</h4><nav className="dnav">{NAV.map(([k, ic, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); setQ(''); }}><span>{ic}</span>{l}</button>)}</nav></aside>
+      <div className="dmain">
+        <div className="dtop"><h1>{title}</h1><small className="muted">Home / {title}</small></div>
+        {body}
+      </div>
+    </div>
   );
 }

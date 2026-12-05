@@ -22,9 +22,14 @@ export default function PaintBackground() {
       if (/^#[0-9a-f]{6}$/i.test(hex)) p.color = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
       p.alpha = parseFloat(cs.getPropertyValue('--paint-alpha')) || 0; p.period = parseFloat(cs.getPropertyValue('--paint-speed')) || 24;
       p.on = document.documentElement.dataset.paint !== 'off'; p.style = parseInt(cs.getPropertyValue('--paint-style'), 10) || 0;
+      let b = parseFloat(cs.getPropertyValue('--paint-blur')); if (Number.isNaN(b)) b = 15;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5); const ns = dpr - (dpr - 0.45) * Math.min(b, 60) / 60;
+      c.style.filter = b > 60 ? `blur(${((b - 60) / 40 * 12).toFixed(1)}px)` : '';
+      if (Math.abs(ns - scale) > 0.02) { scale = ns; resize(); }
     };
-    const resize = () => { const s = 0.5; c.width = Math.max(2, Math.floor(innerWidth * s)); c.height = Math.max(2, Math.floor(innerHeight * s)); gl.viewport(0, 0, c.width, c.height); };
-    resize(); window.addEventListener('resize', resize);
+    let scale = 0.75;
+    const resize = () => { c.width = Math.max(2, Math.floor(innerWidth * scale)); c.height = Math.max(2, Math.floor(innerHeight * scale)); gl.viewport(0, 0, c.width, c.height); };
+    read(); resize(); window.addEventListener('resize', resize);
     let raf, last = 0, n = 0; const t0 = performance.now();
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
