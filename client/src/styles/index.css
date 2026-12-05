@@ -176,3 +176,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .tbl .btn.small{padding:.25rem .8rem;font-size:.68rem}.tbl td,.tbl th{padding-left:.45rem;padding-right:.45rem}
 
 .qa{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem}
+
+/* dropdown lists: always readable, in light and dark themes */
+select,select option,select optgroup{background-color:var(--surface);color:var(--text)}
+.menu-pop select,.menu-pop select option{background-color:var(--surface);color:var(--text)}

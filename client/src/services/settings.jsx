@@ -30,6 +30,7 @@ export function applyTheme({ colors, fonts, paint = DEFAULTS.paint }) {
   document.documentElement.dataset.paint = paint.on ? 'on' : 'off';
   const m = { bg: '--bg', surface: '--surface', text: '--text', muted: '--muted', line: '--line', accent: '--accent', onAccent: '--on-accent' };
   for (const k in m) r.setProperty(m[k], colors[k]);
+  r.setProperty('color-scheme', ((0.299 * _rgb(colors.bg)[0] + 0.587 * _rgb(colors.bg)[1] + 0.114 * _rgb(colors.bg)[2]) / 255) < 0.45 ? 'dark' : 'light');
   ACC_P.forEach((p) => r.setProperty(`--accent-a${p}`, _a(colors.accent, p))); SUR_P.forEach((p) => r.setProperty(`--surface-a${p}`, _a(colors.surface, p)));
   r.setProperty('--accent-2', _mix(colors.accent, colors.text, 0.78)); r.setProperty('--glow2', _mix(colors.accent, '#7B2CFF', 0.6).replace('rgb(', 'rgba(').replace(')', ',0.4)'));
   r.setProperty('--font-head', `'${fonts.heading}'`); r.setProperty('--font-body', `'${fonts.body}'`);
