@@ -141,7 +141,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px var(--accent-a70)}.btn:active{transform:translateY(0) scale(.96);transition-duration:.1s}
 .btn.ghost{background:transparent}
 /* nav: animated underline, floating logo, glass menu */
-.logo-img{animation:floaty 7s ease-in-out infinite;box-shadow:0 6px 14px -6px rgba(0,0,0,.35)}
+.logo-img{box-shadow:0 6px 14px -6px rgba(0,0,0,.35)}
 .menu-pop{background:var(--surface-a86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:var(--r)}
 .dots-btn:hover{transform:rotate(90deg)}.fav:hover{box-shadow:0 0 18px -2px var(--accent-a60)}.fav.on{box-shadow:0 0 16px -2px var(--accent-a70)}
 .paint{will-change:transform}
@@ -180,3 +180,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 /* dropdown lists: always readable, in light and dark themes */
 select,select option,select optgroup{background-color:var(--surface);color:var(--text)}
 .menu-pop select,.menu-pop select option{background-color:var(--surface);color:var(--text)}
+
+/* text border (set in Admin > Appearance) */
+html[data-tstroke=headings] h1,html[data-tstroke=headings] h2,html[data-tstroke=headings] h3,html[data-tstroke=headings] h4,html[data-tstroke=headings] .logo{-webkit-text-stroke:var(--tsw) var(--tsc);paint-order:stroke fill}
+html[data-tstroke=all] body{-webkit-text-stroke:var(--tsw) var(--tsc);paint-order:stroke fill}

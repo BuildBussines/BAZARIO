@@ -117,3 +117,9 @@ grant select, insert, delete on public.favorites to authenticated;
 -- Seller dashboard: let a shop owner count who saved their shop
 create policy "fav owner count" on public.favorites for select to authenticated
   using (exists (select 1 from public.shops s where s.id = shop_id and s.owner_id = auth.uid()));
+
+-- Two site owners/admins: cmstrades5@gmail.com and bazariosupports@gmail.com
+create or replace function public.is_admin() returns boolean language sql stable as $$
+  select lower(coalesce(auth.jwt()->>'email','')) in ('cmstrades5@gmail.com','bazariosupports@gmail.com')
+     and coalesce((auth.jwt()->'user_metadata'->>'email_verified')::boolean, false)
+$$;

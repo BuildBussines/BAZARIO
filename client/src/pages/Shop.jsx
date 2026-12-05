@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getShopBundle, submitFeedback, deleteProduct, deleteShop, deleteComment, updateShop } from '../services/api';
-import { ADMIN_EMAIL } from '../services/settings';
+import { isAdmin } from '../services/settings';
 import ProductCard from '../components/ProductCard';
 import ProductForm from '../components/ProductForm';
 import ShopForm from '../components/ShopForm';
@@ -16,14 +16,14 @@ export default function Shop({ session }) {
   if (err) return <p className="err">{err}</p>;
   if (!d) return null;
   const { shop, products, avg, count, comments } = d;
-  const admin = session?.user.email === ADMIN_EMAIL; const owner = session?.user.id === shop.owner_id; const manage = owner || admin;
+  const admin = isAdmin(session?.user.email); const owner = session?.user.id === shop.owner_id; const manage = owner || admin;
   const digits = (shop.contact_phone || '').replace(/\D/g, '');
   return (<>
     <section className="enter">
       <span className="chip">{shop.category}{shop.country ? ` · ${shop.country}` : ''}</span><span className="favwrap"><FavButton shopId={id} /></span><h1>{shop.name}</h1>
       <p className="lead">{shop.description}</p>
       <div className="row" style={{ justifyContent: 'flex-start', gap: '.6rem' }}><Stars value={avg} /><small>{count ? `${avg.toFixed(1)} · ${count} ratings` : 'No ratings yet'}</small></div>
-      {manage && <p><button className="link" onClick={() => setEditShop(!editShop)}>Edit shop details</button>{owner && <> · <Link className="link" to="/dashboard">Dashboard</Link></>}
+      {manage && <p><button className="link" onClick={() => setEditShop(!editShop)}>Edit shop details</button>{owner && <> <Link className="btn small" to="/dashboard">Dashboard</Link></>}
         {admin && <> · <button className="link" onClick={async () => { if (confirm('Delete this whole shop?')) { await deleteShop(id); nav('/'); } }}>Delete shop (admin)</button></>}</p>}
     </section>
     {editShop && <ShopForm initial={shop} label="Save shop" onCancel={() => setEditShop(false)} onSubmit={async (v) => { const r = await updateShop(id, v); if (r.error) return r; setEditShop(false); load(); }} />}

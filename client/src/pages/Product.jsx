@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getProductBundle, submitFeedback, deleteComment, imagesOf } from '../services/api';
-import { ADMIN_EMAIL } from '../services/settings';
+import { isAdmin } from '../services/settings';
 import Carousel from '../components/Carousel';
 import Reviews from '../components/Reviews';
 import Price from '../components/Price';
@@ -13,7 +13,7 @@ export default function Product({ session }) {
   if (err) return <p className="err">{err}</p>;
   if (!d) return null;
   const { product: p, shop, avg, count, comments } = d;
-  const admin = session?.user.email === ADMIN_EMAIL; const owner = session?.user.id === shop.owner_id;
+  const admin = isAdmin(session?.user.email); const owner = session?.user.id === shop.owner_id;
   const digits = (shop.contact_phone || '').replace(/\D/g, '');
   return (<>
     <Link className="link" to={`/shop/${shop.id}`}>← {shop.name}</Link>

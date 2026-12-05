@@ -1,6 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from './supabase';
 export const ADMIN_EMAIL = 'cmstrades5@gmail.com';
+export const SUPPORT_EMAIL = 'bazariosupports@gmail.com';
+export const ADMINS = [ADMIN_EMAIL, SUPPORT_EMAIL];
+export const isAdmin = (email) => ADMINS.includes((email || '').toLowerCase());
 export const FONTS = ['Inter', 'Jost', 'Poppins', 'Montserrat', 'Playfair Display', 'Lora', 'Raleway', 'DM Sans', 'Nunito', 'Open Sans', 'Roboto', 'Cormorant Garamond', 'Space Grotesk', 'Outfit', 'Manrope', 'Quicksand', 'Josefin Sans', 'Work Sans', 'Rubik', 'Sora', 'Urbanist', 'Lexend', 'Fraunces'];
 export const DEFAULTS = {
   colors: { bg: '#F4F5EE', surface: '#FFFFFF', text: '#0F1F17', muted: '#6B7F67', line: '#DDE0D0', accent: '#3E5A3F', onAccent: '#FFFFFF' },
@@ -17,17 +20,19 @@ export const DEFAULTS = {
     credits: 'Crafted with care for entrepreneurs · Powered by React & Supabase'
   },
   presets: [],
-  paint: { on: true, color: '#3E5A3F', concentration: 65, speed: 24, style: 0, blur: 15 }
+  paint: { on: true, color: '#3E5A3F', concentration: 65, speed: 24, style: 0, blur: 15 },
+  textBorder: { mode: 'off', width: 1, color: '#000000' }
 };
-const merge = (v = {}) => ({ ...DEFAULTS, ...v, colors: { ...DEFAULTS.colors, ...v.colors }, fonts: { ...DEFAULTS.fonts, ...v.fonts }, texts: { ...DEFAULTS.texts, ...v.texts }, presets: v.presets ?? [], paint: { ...DEFAULTS.paint, ...v.paint } });
+const merge = (v = {}) => ({ ...DEFAULTS, ...v, colors: { ...DEFAULTS.colors, ...v.colors }, fonts: { ...DEFAULTS.fonts, ...v.fonts }, texts: { ...DEFAULTS.texts, ...v.texts }, presets: v.presets ?? [], paint: { ...DEFAULTS.paint, ...v.paint }, textBorder: { ...DEFAULTS.textBorder, ...v.textBorder } });
 const _rgb = (h) => (/^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : [0, 0, 0]);
 const _a = (h, p) => { const [r, g, b] = _rgb(h); return `rgba(${r},${g},${b},${p / 100})`; };
 const _mix = (h1, h2, w) => { const a = _rgb(h1), b = _rgb(h2); return `rgb(${a.map((v, i) => Math.round(v * w + b[i] * (1 - w))).join(',')})`; };
 const ACC_P = [5, 8, 9, 14, 22, 35, 38, 45, 60, 70], SUR_P = [70, 78, 86];
-export function applyTheme({ colors, fonts, paint = DEFAULTS.paint }) {
+export function applyTheme({ colors, fonts, paint = DEFAULTS.paint, textBorder = DEFAULTS.textBorder }) {
   const r = document.documentElement.style;
   r.setProperty('--paint-color', paint.color); r.setProperty('--paint-alpha', String(Math.pow(paint.concentration / 100, 0.7) * 0.9)); r.setProperty('--paint-speed', `${paint.speed}s`); r.setProperty('--paint-style', String(paint.style ?? 0)); r.setProperty('--paint-blur', String(paint.blur ?? 15));
   document.documentElement.dataset.paint = paint.on ? 'on' : 'off';
+  r.setProperty('--tsw', `${textBorder.width}px`); r.setProperty('--tsc', textBorder.color); document.documentElement.dataset.tstroke = textBorder.mode;
   const m = { bg: '--bg', surface: '--surface', text: '--text', muted: '--muted', line: '--line', accent: '--accent', onAccent: '--on-accent' };
   for (const k in m) r.setProperty(m[k], colors[k]);
   r.setProperty('color-scheme', ((0.299 * _rgb(colors.bg)[0] + 0.587 * _rgb(colors.bg)[1] + 0.114 * _rgb(colors.bg)[2]) / 255) < 0.45 ? 'dark' : 'light');

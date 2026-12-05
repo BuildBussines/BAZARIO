@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../services/supabase';
-import { ADMIN_EMAIL } from '../services/settings';
+import { isAdmin } from '../services/settings';
 import { deleteShop, deleteProduct, deleteComment, finalPrice } from '../services/api';
 import AreaChart from '../components/admin/AreaChart';
 import Appearance from '../components/admin/Appearance';
@@ -14,7 +14,7 @@ const monthly = (rows) => { const out = Array(12).fill(0); rows.forEach((r) => {
 const fmt = (d) => new Date(d).toLocaleDateString();
 export default function Admin({ session }) {
   const [tab, setTab] = useState('overview'); const [d, setD] = useState(null); const [q, setQ] = useState('');
-  const admin = session?.user.email === ADMIN_EMAIL;
+  const admin = isAdmin(session?.user.email);
   const load = async () => {
     const [s, p, r, c] = await Promise.all([
       supabase.from('shops').select('id,name,category,country,owner_name,created_at'),
