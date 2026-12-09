@@ -185,21 +185,26 @@ select,select option,select optgroup{background-color:var(--surface);color:var(-
 html[data-tstroke=headings] h1,html[data-tstroke=headings] h2,html[data-tstroke=headings] h3,html[data-tstroke=headings] h4,html[data-tstroke=headings] .logo{-webkit-text-stroke:var(--tsw) var(--tsc);paint-order:stroke fill}
 html[data-tstroke=all] body{-webkit-text-stroke:var(--tsw) var(--tsc);paint-order:stroke fill}
 
-/* ===== Intro loader: flying letters, then water fills the word ===== */
-.loader{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;transition:opacity .9s ease,transform .9s ease;overflow:hidden}
-.loader.out{opacity:0;transform:scale(1.04);pointer-events:none}
-.loader svg{width:min(94vw,1000px);height:auto;overflow:visible}
-.ltr,.ltr-base{font-family:var(--font-head),'Jost',sans-serif;font-weight:500;text-anchor:middle}
-.ltr{fill:var(--text);stroke:var(--text);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:fly 1.5s cubic-bezier(.2,.9,.25,1) var(--d) both,hollow .7s ease 3.8s forwards}
-@keyframes fly{from{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.25);opacity:0}55%{opacity:1}to{transform:none;opacity:1}}
-@keyframes hollow{to{fill-opacity:.1}}
-.water{animation:rise 3.4s cubic-bezier(.45,.1,.3,1) 4.2s both}
-@keyframes rise{from{transform:translateY(222px)}to{transform:translateY(40px)}}
-.wave{animation:slide 2.4s linear infinite}.wave.b{animation-duration:3.8s;animation-direction:reverse}
-@keyframes slide{to{transform:translateX(-250px)}}
-.bub{fill:#fff;opacity:0;animation:bub 2.6s ease-in var(--bd) infinite}
-@keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:.7}100%{transform:translateY(-300px);opacity:0}}
-.lt-note{font:500 .8rem var(--font-head),sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);min-height:1.4em}
-.lt-skip{position:absolute;bottom:1.5rem;right:1.5rem;opacity:0;animation:rise2 .6s ease 2s forwards}
-@keyframes rise2{to{opacity:1}}
+/* ===== Intro loader: letters fly in from deep 3D space ===== */
+.loader{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .9s ease;background:radial-gradient(55% 45% at 50% 50%,var(--accent-a14),transparent 70%),var(--bg)}
+.loader.out{opacity:0;pointer-events:none}.loader.out .lt-word{transform:scale(1.18);filter:blur(8px);opacity:0}
+.lt-stage{position:relative;text-align:center;perspective:1100px;padding:0 4vw}
+.lt-word{display:flex;justify-content:center;gap:.04em;margin:0;font:500 clamp(2.2rem,11.5vw,6.6rem)/1.1 var(--font-head),sans-serif;letter-spacing:.08em;transition:transform .9s ease,filter .9s ease,opacity .9s ease}
+.lt-word span{display:inline-block;transform-style:preserve-3d;animation:ltFly 1.7s cubic-bezier(.16,1.05,.3,1) var(--d) both}
+.lt-word i{display:inline-block;font-style:normal;background:linear-gradient(120deg,#1E6BFF,#19E3FF,#7B2CFF,#FF3FA4,#1E6BFF);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:ltHue 5s linear infinite,ltBounce .8s cubic-bezier(.3,1.6,.5,1) var(--b) both}
+@keyframes ltFly{0%{opacity:0;transform:translate3d(var(--x),var(--y),-900px) rotateX(70deg) rotateY(-60deg) rotateZ(var(--rz)) scale(.3);filter:blur(18px)}
+  50%{opacity:1;filter:blur(3px)}78%{transform:translate3d(0,0,50px) rotateX(-8deg) rotateY(6deg) scale(1.1);filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
+@keyframes ltHue{to{background-position:300% 0}}
+@keyframes ltBounce{0%{transform:translateY(0)}40%{transform:translateY(-.16em)}100%{transform:translateY(0)}}
+.lt-line{height:2px;width:min(56vw,400px);margin:1.5rem auto 1.1rem;border-radius:2px;background:var(--line);overflow:hidden}
+.lt-line::after{content:'';display:block;height:100%;background:linear-gradient(90deg,#1E6BFF,#19E3FF,#7B2CFF,#FF3FA4);transform-origin:left;animation:ltBar 6s ease-in-out both}
+@keyframes ltBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.lt-tag{margin:0;font:500 clamp(.65rem,2.6vw,.9rem) var(--font-head),sans-serif;text-transform:uppercase;color:var(--muted);animation:ltTag 1.3s ease 3.1s both}
+@keyframes ltTag{from{opacity:0;letter-spacing:.8em;transform:translateY(12px)}to{opacity:1;letter-spacing:.32em;transform:none}}
+.lt-glow{position:absolute;left:50%;top:50%;width:min(80vw,640px);height:min(40vw,260px);margin:calc(min(40vw,260px)/-2) 0 0 calc(min(80vw,640px)/-2);border-radius:50%;background:radial-gradient(closest-side,rgba(123,44,255,.28),rgba(25,227,255,.14),transparent);filter:blur(30px);opacity:0;animation:ltGlow 3s ease 2.8s both}
+@keyframes ltGlow{0%{opacity:0;transform:scale(.6)}50%{opacity:1}100%{opacity:.7;transform:scale(1.1)}}
+.lt-sp{position:absolute;left:50%;top:50%;width:54px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--sc),transparent);opacity:0;animation:ltSpark 1.6s ease-in var(--sd) both}
+@keyframes ltSpark{0%{opacity:0;transform:rotate(var(--a)) translateX(75vmax)}20%{opacity:.95}100%{opacity:0;transform:rotate(var(--a)) translateX(60px)}}
+.lt-skip{position:absolute;bottom:1.5rem;right:1.5rem;opacity:0;animation:ltSkip .6s ease 1.6s forwards}
+@keyframes ltSkip{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.loader{transition:none}}
