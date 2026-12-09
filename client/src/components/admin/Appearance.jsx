@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSettings, applyTheme, FONTS, DEFAULTS, PRESETS, isAdmin } from '../../services/settings';
-const TEXTS = { loaderWord: 'Loading screen: word', heroBrand: 'Home: big brand name', heroTitle: 'Home: sub-heading', heroSub: 'Home: description', searchPlaceholder: 'Home: search box text', createShopTitle: 'Create shop: title', createShopIntro: 'Create shop: intro', loginTitle: 'Login: title', signupTitle: 'Sign-up: title', footerTagline: 'Footer: tagline', credits: 'Footer: credits line' };
+const TEXTS = { heroBrand: 'Home: big brand name', heroTitle: 'Home: sub-heading', heroSub: 'Home: description', searchPlaceholder: 'Home: search box text', createShopTitle: 'Create shop: title', createShopIntro: 'Create shop: intro', loginTitle: 'Login: title', signupTitle: 'Sign-up: title', footerTagline: 'Footer: tagline', credits: 'Footer: credits line' };
 const COLORS = { bg: 'Page background', surface: 'Cards & inputs', text: 'Main text', muted: 'Soft text', line: 'Borders', accent: 'Buttons & highlights', onAccent: 'Text on buttons' };
 const STYLES = ['Silk ribbons', 'Aurora curtains', 'Liquid chrome', 'Neon strings', 'Soft gradient flow'];
 export default function Appearance({ session }) {
@@ -32,6 +32,10 @@ export default function Appearance({ session }) {
       <label>Opacity: {d.paint.concentration}%<input type="range" min="0" max="100" value={d.paint.concentration} onChange={(e) => upPaint('concentration', +e.target.value)} /></label>
       <label>Blur: {d.paint.blur ?? 15}% (0 = sharp and prominent)<input type="range" min="0" max="100" value={d.paint.blur ?? 15} onChange={(e) => upPaint('blur', +e.target.value)} /></label>
       <label>Flow time: {d.paint.speed}s (higher = slower)<input type="range" min="8" max="60" value={d.paint.speed} onChange={(e) => upPaint('speed', +e.target.value)} /></label>
+      <h2>Loading screen</h2>
+      <label>Word shown while the site loads<input value={d.texts.loaderWord} onChange={(e) => up('texts', 'loaderWord', e.target.value)} /></label>
+      <div className="qa"><button type="button" className="btn small" onClick={() => window.dispatchEvent(new CustomEvent('bz:loader', { detail: { word: d.texts.loaderWord, tagline: d.texts.heroTitle } }))}>▶ Preview loading screen</button></div>
+      <p className="muted" style={{ margin: 0 }}>Plays your loading screen with the word above, even before you save. It also plays every time the site is opened or refreshed.</p>
       <h2>Text border</h2>
       <label className="arow">Apply to<select value={d.textBorder.mode} onChange={(e) => up('textBorder', 'mode', e.target.value)}><option value="off">No border</option><option value="headings">Headings only</option><option value="all">All text</option></select></label>
       <label className="arow">Border colour<span><input type="color" value={d.textBorder.color} onChange={(e) => up('textBorder', 'color', e.target.value)} /> <code>{d.textBorder.color}</code></span></label>
