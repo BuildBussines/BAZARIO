@@ -9,6 +9,7 @@ export const DEFAULTS = {
   colors: { bg: '#F4F5EE', surface: '#FFFFFF', text: '#0F1F17', muted: '#6B7F67', line: '#DDE0D0', accent: '#3E5A3F', onAccent: '#FFFFFF' },
   fonts: { heading: 'Jost', body: 'Inter' },
   texts: {
+    loaderWord: 'BAZARIO',
     heroBrand: 'BAZARIO',
     heroTitle: 'Made by makers. Found here.',
     heroSub: 'Discover independent shops run by passionate entrepreneurs — one beautiful page at a time.',
